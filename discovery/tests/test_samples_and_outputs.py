@@ -64,3 +64,11 @@ def test_finding_ids_are_stable():
     a = [f.id for f in scan(SAMPLES / "payments-gateway-java").findings]
     b = [f.id for f in scan(SAMPLES / "payments-gateway-java").findings]
     assert a == b and len(set(a)) == len(a)
+
+
+def test_cli_writes_report_and_cbom_from_one_scan(tmp_path):
+    rep, bom = tmp_path / "r.json", tmp_path / "b.json"
+    assert main(["scan", str(SAMPLES / "kyc-service-python"), "--format", "json", "-o", str(rep),
+                 "--cbom-out", str(bom)]) == 0
+    assert json.loads(rep.read_text())["findings"]
+    assert json.loads(bom.read_text())["bomFormat"] == "CycloneDX"

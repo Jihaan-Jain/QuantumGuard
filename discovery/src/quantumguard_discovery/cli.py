@@ -43,6 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--format", choices=["table", "json", "cbom"], default="table")
     s.add_argument("-o", "--output", help="write to file instead of stdout")
     s.add_argument("--include-tests", action="store_true", help="include TEST-context findings in the CBOM")
+    s.add_argument("--cbom-out", help="additionally write the CBOM to this file (one scan, two outputs)")
     s.add_argument("--max-bytes", type=int, default=DEFAULT_MAX_BYTES)
     s.add_argument("--fail-on-quantum-vulnerable", action="store_true",
                    help=f"exit {EXIT_POLICY_VIOLATION} if quantum-vulnerable crypto is used in MAIN code (CI gate)")
@@ -72,6 +73,8 @@ def main(argv: list[str] | None = None) -> int:
         Path(args.output).write_text(out + "\n")
     else:
         print(out)
+    if args.cbom_out:
+        Path(args.cbom_out).write_text(json.dumps(to_cbom(report, include_tests=args.include_tests), indent=2) + "\n")
 
     if args.fail_on_quantum_vulnerable and report.summary()["quantum_vulnerable_main_code"] > 0:
         return EXIT_POLICY_VIOLATION
