@@ -38,6 +38,7 @@ public class CodeRepository {
     private boolean internetFacing;
     @Column(nullable = false)
     private int dataRetentionYears;
+    private Integer migrationYears;   // null = policy default
     @Column(nullable = false)
     private Instant createdAt;
     @Version
@@ -52,7 +53,8 @@ public class CodeRepository {
     }
 
     public void update(String localPath, String ownerTeam, Criticality criticality, Sensitivity sensitivity,
-                       boolean internetFacing, int retentionYears) {
+                       boolean internetFacing, int retentionYears, Integer migrationYears) {
+        this.migrationYears = migrationYears;
         this.localPath = localPath;
         this.ownerTeam = ownerTeam;
         this.businessCriticality = criticality;
@@ -69,6 +71,7 @@ public class CodeRepository {
     public Sensitivity getDataSensitivity() { return dataSensitivity; }
     public boolean isInternetFacing() { return internetFacing; }
     public int getDataRetentionYears() { return dataRetentionYears; }
+    public Integer getMigrationYears() { return migrationYears; }
     public Instant getCreatedAt() { return createdAt; }
     public long getVersion() { return version; }
 }

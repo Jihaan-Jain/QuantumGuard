@@ -48,16 +48,18 @@ public class RepositoryController {
             @NotNull Criticality businessCriticality,
             @NotNull Sensitivity dataSensitivity,
             boolean internetFacing,
-            @Min(0) @Max(100) int dataRetentionYears) {
+            @Min(0) @Max(100) int dataRetentionYears,
+            @Min(0) @Max(30) Integer migrationYears) {
     }
 
     public record RepositoryResponse(UUID id, String name, String localPath, String ownerTeam,
                                      Criticality businessCriticality, Sensitivity dataSensitivity,
-                                     boolean internetFacing, int dataRetentionYears, Instant createdAt) {
+                                     boolean internetFacing, int dataRetentionYears, Integer migrationYears,
+                                     Instant createdAt) {
         static RepositoryResponse of(CodeRepository r) {
             return new RepositoryResponse(r.getId(), r.getName(), r.getLocalPath(), r.getOwnerTeam(),
                     r.getBusinessCriticality(), r.getDataSensitivity(), r.isInternetFacing(),
-                    r.getDataRetentionYears(), r.getCreatedAt());
+                    r.getDataRetentionYears(), r.getMigrationYears(), r.getCreatedAt());
         }
     }
 
@@ -70,7 +72,7 @@ public class RepositoryController {
         String path = pathPolicy.resolve(req.localPath()).toString();
         var r = new CodeRepository(req.name());
         r.update(path, req.ownerTeam(), req.businessCriticality(), req.dataSensitivity(), req.internetFacing(),
-                req.dataRetentionYears());
+                req.dataRetentionYears(), req.migrationYears());
         repos.save(r);
         audit.record(user.getName(), "REPOSITORY_CREATED", "repository", r.getId(), Map.of("name", r.getName()));
         return ResponseEntity.created(URI.create("/api/v1/repositories/" + r.getId())).body(RepositoryResponse.of(r));
@@ -85,7 +87,7 @@ public class RepositoryController {
         }
         String path = pathPolicy.resolve(req.localPath()).toString();
         r.update(path, req.ownerTeam(), req.businessCriticality(), req.dataSensitivity(), req.internetFacing(),
-                req.dataRetentionYears());
+                req.dataRetentionYears(), req.migrationYears());
         audit.record(user.getName(), "REPOSITORY_UPDATED", "repository", id, Map.of());
         return RepositoryResponse.of(r);
     }

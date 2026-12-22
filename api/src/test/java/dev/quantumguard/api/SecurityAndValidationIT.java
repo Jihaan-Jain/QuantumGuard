@@ -100,7 +100,7 @@ class SecurityAndValidationIT extends IntegrationTestBase {
     void scansInterruptedByRestartAreFailed() {
         var repo = new CodeRepository(uniqueName("restart"));
         repo.update(SAMPLES.toString(), null, CodeRepository.Criticality.LOW, CodeRepository.Sensitivity.PUBLIC,
-                false, 0);
+                false, 0, null);
         repos.save(repo);
         Scan s = new Scan(repo, Scan.Source.API, "analyst");
         s.markRunning();

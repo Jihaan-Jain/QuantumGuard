@@ -14,4 +14,6 @@ public interface ScanRepository extends JpaRepository<Scan, UUID> {
             UUID repositoryId, Scan.Status status, Instant before);
 
     List<Scan> findByStatusIn(Collection<Scan.Status> statuses);
+
+    Optional<Scan> findFirstByRepositoryIdAndStatusOrderByCreatedAtDesc(UUID repositoryId, Scan.Status status);
 }
