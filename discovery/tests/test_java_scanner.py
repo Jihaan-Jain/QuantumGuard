@@ -114,3 +114,22 @@ def test_parse_errors_do_not_stop_scan(repo):
     algs = {f.algorithm for f in active(r)}
     assert "SHA-1" in algs
     assert r.errors == []
+
+
+def test_cross_file_constant_resolves_in_defining_class_scope(repo):
+    # Algs.SIG refers to Algs.BASE; the scanning file has its own unrelated BASE which must not be used.
+    r = repo({
+        "src/a/Algs.java": 'package a; public final class Algs { static final String BASE = "SHA256"; '
+                           'public static final String SIG = BASE + "withECDSA"; }',
+        "src/b/S.java": 'package b; class S { static final String BASE = "MD5"; void s() throws Exception { '
+                        'java.security.Signature.getInstance(a.Algs.SIG); } }',
+    })
+    f = _one(r)
+    assert (f.algorithm, f.hash) == ("ECDSA", "SHA-256")
+
+
+def test_scanner_keeps_no_syntax_trees_between_passes(repo):
+    from quantumguard_discovery.scanners.java import JavaScanner
+    s = JavaScanner()
+    assert not any(isinstance(v, dict) and v and "Node" in type(next(iter(v.values()))).__name__
+                   for v in vars(s).values())

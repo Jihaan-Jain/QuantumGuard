@@ -90,9 +90,16 @@ _BASE: dict[str, tuple[str, Primitive, QuantumStatus]] = {
     "SHA3512": ("SHA3-512", P.HASH, R),
     "BLAKE2B": ("BLAKE2b", P.HASH, R),
     "BLAKE2S": ("BLAKE2s", P.HASH, R),
+    "RIPEMD160": ("RIPEMD-160", P.HASH, R),
+    "WHIRLPOOL": ("Whirlpool", P.HASH, R),
     # Symmetric
     "AES": ("AES", P.BLOCK_CIPHER, R),
     "AESGCM": ("AES", P.AE, R),
+    **dict.fromkeys(["AESWRAP", "AESWRAP128", "AESWRAP192", "AESWRAP256", "AESWRAPPAD", "AESKW"],
+                    ("AES", P.BLOCK_CIPHER, R)),  # AES key wrap (RFC 3394/5649)
+    "CAMELLIA": ("Camellia", P.BLOCK_CIPHER, R),
+    "ARIA": ("ARIA", P.BLOCK_CIPHER, R),
+    "SEED": ("SEED", P.BLOCK_CIPHER, R),
     "CHACHA20": ("ChaCha20", P.STREAM_CIPHER, R),
     "CHACHA20POLY1305": ("ChaCha20-Poly1305", P.AE, R),
     "DES": ("DES", P.BLOCK_CIPHER, W),
@@ -228,7 +235,7 @@ def classify(raw: str, primitive_hint: Primitive | None = None) -> AlgorithmInfo
         if inner and inner.primitive == P.HASH:
             return AlgorithmInfo("PBKDF2", P.KDF, inner.status, raw=raw, hash=inner.family)
 
-    m = _SIG_WITH.match(s)
+    m = _SIG_WITH.match(re.sub(r"inP1363Format$", "", s, flags=re.I))
     if m:
         h = classify(m.group("hash"))
         alg = classify(m.group("alg"))

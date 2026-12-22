@@ -60,6 +60,33 @@ _SPEC_CURVE = {"ECGenParameterSpec"}
 _SPEC_RSA = {"RSAKeyGenParameterSpec"}
 
 Value = str | int
+# Constant expression kept from pass 1: ("lit", v) | ("ref", "Class.FIELD") | ("cat", Expr, Expr) | None
+Expr = tuple | None
+
+
+def _to_expr(n: Node, cls: str, depth: int = 0) -> Expr:
+    """Reduce an initializer to a tiny expression; identifiers are qualified with the DEFINING class."""
+    if depth > 8:
+        return None
+    t = n.type
+    if t == "string_literal":
+        return ("lit", _string_value(n))
+    if t in ("decimal_integer_literal", "hex_integer_literal"):
+        try:
+            return ("lit", int(_text(n).rstrip("lL").replace("_", ""), 0))
+        except ValueError:
+            return None
+    if t == "parenthesized_expression" and n.named_children:
+        return _to_expr(n.named_children[0], cls, depth + 1)
+    if t == "identifier":
+        return ("ref", f"{cls}.{_text(n)}")
+    if t == "field_access":
+        return ("ref", f"{_text(n.child_by_field_name('object')).split('.')[-1]}.{_text(n.child_by_field_name('field'))}")
+    if t == "binary_expression" and _text(n.child_by_field_name("operator")) == "+":
+        left = _to_expr(n.child_by_field_name("left"), cls, depth + 1)
+        right = _to_expr(n.child_by_field_name("right"), cls, depth + 1)
+        return ("cat", left, right) if left and right else None
+    return None
 
 
 def _walk(node: Node) -> Iterator[Node]:
@@ -93,16 +120,13 @@ class JavaScanner:
 
     def __init__(self) -> None:
         self._parser = Parser(_LANG)
-        self._trees: dict[str, Node] = {}
-        self.repo_constants: dict[str, list[Node]] = {}   # "Class.FIELD" -> value nodes
-        self._sources: dict[str, bytes] = {}
+        # "Class.FIELD" -> small expression tuples. Trees are NOT kept between passes: memory stays bounded
+        # by one file, not by repository size.
+        self.repo_constants: dict[str, list[Expr]] = {}
 
     # ---------- pass 1 ----------
     def index(self, f: RepoFile, text: str) -> None:
-        src = text.encode("utf-8")
-        root = self._parser.parse(src).root_node
-        self._trees[f.rel_path] = root
-        self._sources[f.rel_path] = src
+        root = self._parser.parse(text.encode("utf-8")).root_node
         for n in _walk(root):
             if n.type != "field_declaration":
                 continue
@@ -114,16 +138,33 @@ class JavaScanner:
             for d in n.children_by_field_name("declarator"):
                 val = d.child_by_field_name("value")
                 if val is not None and cls:
-                    self.repo_constants.setdefault(f"{cls}.{_text(d.child_by_field_name('name'))}", []).append(val)
+                    key = f"{cls}.{_text(d.child_by_field_name('name'))}"
+                    self.repo_constants.setdefault(key, []).append(_to_expr(val, cls))
+
+    def eval_constant(self, key: str, depth: int = 0) -> Value | None:
+        """Value of a repo-wide constant if every definition agrees, else None."""
+        vals = set()
+        for e in self.repo_constants.get(key, []) or [None]:
+            v = self._eval(e, depth + 1)
+            if v is None:
+                return None
+            vals.add(v)
+        return vals.pop() if len(vals) == 1 else None
+
+    def _eval(self, e: Expr, depth: int) -> Value | None:
+        if e is None or depth > 8:
+            return None
+        if e[0] == "lit":
+            return e[1]
+        if e[0] == "ref":
+            return self.eval_constant(e[1], depth)
+        left, right = self._eval(e[1], depth + 1), self._eval(e[2], depth + 1)
+        return f"{left}{right}" if left is not None and right is not None else None
 
     # ---------- pass 2 ----------
     def scan(self, f: RepoFile, text: str, context: CodeContext) -> list[Finding]:
-        root = self._trees.get(f.rel_path)
-        if root is None:
-            self.index(f, text)
-            root = self._trees[f.rel_path]
-        fs = _FileScan(self, f, root, context)
-        return fs.run()
+        root = self._parser.parse(text.encode("utf-8")).root_node
+        return _FileScan(self, f, root, context).run()
 
     def _enclosing_class(self, n: Node) -> str | None:
         p = n.parent
@@ -210,20 +251,23 @@ class _FileScan:
             name = _text(n)
             cands = self.decls.get(name, [])
             if not cands and name in self.static_imports:
-                cands = self.o.repo_constants.get(self.static_imports[name], [])
+                return self._constant(self.static_imports[name], depth)
             return self._unique(cands, depth)
         if t == "field_access":
             obj, fld = n.child_by_field_name("object"), _text(n.child_by_field_name("field"))
             if _text(obj) == "this":
                 return self._unique(self.decls.get(fld, []), depth)
-            cands = self.o.repo_constants.get(f"{_text(obj).split('.')[-1]}.{fld}", [])
-            return self._unique(cands, depth)
+            return self._constant(f"{_text(obj).split('.')[-1]}.{fld}", depth)
         if t == "binary_expression" and _text(n.child_by_field_name("operator")) == "+":
             lv, lr = self.resolve(n.child_by_field_name("left"), depth + 1)
             rv, rr = self.resolve(n.child_by_field_name("right"), depth + 1)
             if lv is not None and rv is not None:
                 return f"{lv}{rv}", Resolution.CONSTANT
         return None, Resolution.UNRESOLVED
+
+    def _constant(self, key: str, depth: int) -> tuple[Value | None, Resolution]:
+        v = self.o.eval_constant(key, depth)
+        return (v, Resolution.CONSTANT) if v is not None else (None, Resolution.UNRESOLVED)
 
     def _unique(self, cands: list[Node], depth: int) -> tuple[Value | None, Resolution]:
         vals = set()

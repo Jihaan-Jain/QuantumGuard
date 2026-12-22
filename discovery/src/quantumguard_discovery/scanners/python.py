@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ast
 import io
+import warnings
 import tokenize
 from dataclasses import dataclass
 
@@ -132,7 +133,9 @@ class PythonScanner:
     language = "python"
 
     def scan(self, f: RepoFile, text: str, context: CodeContext) -> list[Finding]:
-        tree = ast.parse(text, filename=f.rel_path)   # SyntaxError handled by the engine
+        with warnings.catch_warnings():   # warnings about the scanned code are not ours to print
+            warnings.simplefilter("ignore")
+            tree = ast.parse(text, filename=f.rel_path)   # SyntaxError handled by the engine
         return _FileScan(f, text, tree, context).run()
 
 

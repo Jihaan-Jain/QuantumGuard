@@ -5,6 +5,7 @@ Files are parsed (never executed) with pyca/cryptography. Key bytes are never co
 from __future__ import annotations
 
 import re
+import warnings
 
 from cryptography import x509
 from cryptography.hazmat.primitives import serialization
@@ -41,6 +42,11 @@ class KeyMaterialScanner:
     language = "keymaterial"
 
     def scan(self, f: RepoFile, data: bytes, context: CodeContext) -> list[Finding]:
+        with warnings.catch_warnings():   # e.g. deprecation notices for DSA / malformed serials in scanned certs
+            warnings.simplefilter("ignore")
+            return self._scan(f, data, context)
+
+    def _scan(self, f: RepoFile, data: bytes, context: CodeContext) -> list[Finding]:
         if f.kind == "keystore":
             fnd = self._new(f, context, 1, UsageKind.KEY_MATERIAL, f"keystore file ({f.abs_path.suffix})")
             fnd.resolution = Resolution.UNRESOLVED

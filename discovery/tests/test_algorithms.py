@@ -64,3 +64,16 @@ def test_parameter_sets():
 @pytest.mark.parametrize("raw", ["", "hello", "PKCS12", "UTF-8", "Bearer", "2048"])
 def test_non_algorithms_are_not_classified(raw):
     assert classify(raw) is None
+
+
+@pytest.mark.parametrize("raw,family,status", [
+    ("Camellia", "Camellia", Q.QUANTUM_RESISTANT),
+    ("SEED", "SEED", Q.QUANTUM_RESISTANT),
+    ("AESWrap_128", "AES", Q.QUANTUM_RESISTANT),
+    ("RIPEMD160", "RIPEMD-160", Q.QUANTUM_RESISTANT),
+    ("WHIRLPOOL", "Whirlpool", Q.QUANTUM_RESISTANT),
+    ("SHA256withECDSAinP1363Format", "ECDSA", Q.QUANTUM_VULNERABLE),
+])
+def test_algorithms_found_unrecognised_in_the_corpus(raw, family, status):
+    info = classify(raw)
+    assert info is not None and info.family == family and info.status == status
