@@ -63,4 +63,15 @@ jobs:
     needs: [discovery, api]
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t quantumguard-api:ci .
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+      # build the jar here (cached Gradle) instead of inside docker build, where every run starts cold and
+      # Maven Central answers 429 to shared runner IPs
+      - run: ./gradlew --no-daemon -q bootJar
+        working-directory: api
+      - run: docker buildx build --load --build-context jar=api/build/libs -t quantumguard-api:ci .
+      - name: Smoke test the engine inside the image
+        run: |
+          docker run --rm --entrypoint /opt/qg/bin/qg -v "$PWD/samples:/s:ro" quantumguard-api:ci \
+            scan /s/payments-gateway-java --format table | tail -1

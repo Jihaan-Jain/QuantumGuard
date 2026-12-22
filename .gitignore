@@ -9,3 +9,4 @@ cbom*.json
 .env
 api/build/
 api/.gradle/
+pqc-lab/.gradle/
