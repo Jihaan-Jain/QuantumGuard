@@ -84,3 +84,15 @@ both RS256 and ML-DSA signatures (RFC 7515 §7.2.1), which is standard today. Co
 draft. Every signature must verify, keys are pinned to one algorithm, and after a configurable cutoff a token
 without a valid PQC signature is rejected. The stripping test shows why the cutoff, not the issuer, is what
 makes hybrid secure.
+
+**D-019: Enum dispatch resolves to a closed set, or not at all.** A field read inside its enum resolves to the
+values of *every* constant, one finding per value, narrowed by `switch (this)` labels. The engine refuses (stays
+`UNRESOLVED`) when any constant's value is unknown, a constructor is ambiguous, a parameter or local shadows the
+field, or the code sits in a nested class. Reporting 5 of 6 algorithms as if they were all would be worse than
+saying "unknown", because the risk model would score a set that is missing a member.
+
+**D-020: Lab keys: encrypted file store now, KMS seam later.** Keys live behind `KeyRing`. On disk they are
+PBKDF2 + AES-GCM with the AAD bound to `kid|alg`, and kids are RFC 7638 thumbprints, so a key file cannot be moved
+or swapped silently. A retired key keeps its public part for the token-TTL window and loses its private part
+immediately. A KMS/HSM backend would replace `EncryptedKeyStore` and sign remotely. It is not built here because it
+needs cloud accounts or hardware, and vendors' ML-DSA support still differs.

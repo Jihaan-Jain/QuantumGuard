@@ -33,6 +33,8 @@
 | Package | Responsibility |
 |---|---|
 | `jose` | `JwsAlgorithm` (JCA configuration per JOSE alg), `Jws` (compact + JSON multi-signature), `Jwk` (RSA/EC/OKP/AKP), `KeyRing` |
+| `jose` (keys) | `KeyRing` (one active key per alg, rotation window, thumbprint kids) over `EncryptedKeyStore` (on-disk, encrypted at rest) |
+| `kem` | `HybridKem`: X25519 + ML-KEM-768 envelope encryption |
 | `verify` | `TokenVerifier` + `VerificationPolicy`: kid pinning, all signatures must verify, PQC cutoff, claims last |
 | `web` | Token issuing/verification endpoints, a bearer-protected resource, JWKS, security |
 

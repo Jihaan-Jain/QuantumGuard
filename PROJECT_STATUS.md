@@ -34,12 +34,24 @@ Target: ~30 days. One working vertical slice at a time, tests green before expan
 - Hybrid lesson, tested: stripping the PQC signature is caught only once verifiers require PQC (cutoff date).
 - Dogfooding fixed an engine bug: the `ML_DSA_65` spelling lost its parameter set.
 
-## Known gaps (Phase 5)
+### Phase 5 gaps, closed afterwards
 
-- In-memory keys (no KMS/HSM). ML-DSA JOSE names are from an IETF draft.
+| Gap | What was done | Evidence |
+|---|---|---|
+| ML-DSA JOSE names "from a draft" | The draft became **RFC 9964** (May 2026). Our encoding already matched it; import now enforces its rules (required `alg`, no `priv`, `kty`↔`alg`, exact key length) and kids are RFC 7638 thumbprints | The RFC's own Appendix A vectors: byte-identical signatures verify, thumbprint = RFC `kid`, seed → RFC public key (10 tests) |
+| Keys in memory only | Encrypted on-disk key store (PBKDF2 600k + AES-256-GCM, AAD-bound, 0600, atomic writes) and rotation with a verification window; retired keys lose their private part | Restart, wrong password, tampered and swapped files, mismatched pair, rotation over HTTP (8 tests) |
+| Enum-dispatched algorithms unresolved | Engine resolves enum fields to their full value set, narrowed by `switch (this)`; never reports a partial set | 5 soundness tests; corpus: 1 of 417 sites (Keycloak SAML, verified by hand) |
+| ML-KEM not in the lab | Hybrid X25519 + ML-KEM-768 envelope, JDK ↔ BC ML-KEM interop, real TLS 1.3 `X25519MLKEM768` handshakes, JMH vs RSA-OAEP | 11 tests; ML-KEM-768 decapsulation ~40× faster than RSA-3072 unwrap; silent classical fallback for old TLS clients shown |
+
+Engine work from the same pass: DHKEM catalogued as quantum-vulnerable, and TLS named groups inventoried per group.
+
+## Known gaps (Phase 5, still open)
+
+- Signing keys are decrypted into process memory. KMS/HSM signing needs a cloud account or hardware, and ML-DSA
+  support differs by vendor.
 - Benchmarks come from one laptop and one provider. Treat them as relative.
-- The engine leaves enum-dispatched algorithms (`getInstance(field)`) unresolved.
-- ML-KEM / hybrid TLS key exchange is not in the lab.
+- The engine does not follow algorithm names passed as method parameters (294 of 415 unresolved Java sites).
+- The hybrid KEM combiner is X-Wing-style, not the X-Wing wire format.
 
 ## Phase 4 results
 

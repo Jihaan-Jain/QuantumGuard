@@ -61,9 +61,9 @@ cd api && ./gradlew test                                  # needs Docker (Testco
 
 | Check | Result |
 |---|---|
-| Discovery engine tests (unit, integration, safety) | 106 passed |
+| Discovery engine tests (unit, integration, safety) | 120 passed |
 | API tests: unit + integration on real PostgreSQL (Testcontainers) driving the real engine | 31 passed |
-| PQC lab tests (JDK 25): interop with Nimbus and Bouncy Castle, migration attacks, real-Tomcat limits | 44 passed |
+| PQC lab tests (JDK 25): RFC 9964 vectors, interop, migration attacks, key store/rotation, ML-KEM, hybrid TLS, real-Tomcat limits | 73 passed |
 | Docker Compose stack: scan via API, filters, diff, path allow-list, JSON logs | verified manually |
 | `payments-gateway-java` vs ground truth (25 expected findings) | precision 1.00, recall 1.00 |
 | `kyc-service-python` vs ground truth (25 expected findings) | precision 1.00, recall 1.00 |
@@ -87,7 +87,9 @@ numbers are measured:
 | Sign / verify (JMH, one laptop) | 808 / 29 µs | 568 / 144 µs |
 | Verifiable by Nimbus JOSE 10.5 | yes | no (`Unsupported JWS algorithm`) |
 
-The JDK and Bouncy Castle verify each other's ML-DSA signatures, so the cryptography is ready. Sizes, library
+The JDK and Bouncy Castle verify each other's ML-DSA signatures, and the lab verifies RFC 9964's own test vectors,
+so the cryptography is ready. ML-KEM-768 key transport is ~40× faster to decrypt than RSA-3072 OAEP, and JDK 25 offers
+hybrid `X25519MLKEM768` TLS by default, but it silently falls back to classical key exchange for old clients. Sizes, library
 support, cookie and header limits, and verifier policy are what break. Hybrid tokens add protection only once
 verifiers *require* the PQC signature. Full write-up: [docs/PQC_LAB.md](docs/PQC_LAB.md).
 
