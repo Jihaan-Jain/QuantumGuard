@@ -1,5 +1,6 @@
 package dev.quantumguard.pqclab.web;
 
+import dev.quantumguard.pqclab.jose.JwsAlgorithm;
 import dev.quantumguard.pqclab.jose.KeyRing;
 import dev.quantumguard.pqclab.verify.TokenVerifier;
 import jakarta.validation.Valid;
@@ -31,6 +32,18 @@ public class LabController {
     }
 
     public record VerifyRequest(@NotBlank String token) {
+    }
+
+    public record RotateRequest(@NotBlank String alg) {
+    }
+
+    /** Rotate one algorithm's signing key. Tokens already issued keep verifying until they expire. */
+    @PostMapping("/api/keys/rotate")
+    public Map<String, Object> rotate(@Valid @RequestBody RotateRequest req) {
+        JwsAlgorithm alg = JwsAlgorithm.fromJose(req.alg())
+                .orElseThrow(() -> new IllegalArgumentException("unknown alg " + req.alg()));
+        KeyRing.Entry e = keys.rotate(alg);
+        return Map.of("alg", alg.joseName(), "kid", e.key().kid(), "created", e.created().toString());
     }
 
     @GetMapping("/.well-known/jwks.json")

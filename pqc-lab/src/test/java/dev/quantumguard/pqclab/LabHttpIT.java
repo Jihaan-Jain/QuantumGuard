@@ -71,6 +71,33 @@ class LabHttpIT {
                 .isEqualTo(401);
     }
 
+    HttpResponse<String> rotate(String alg, String user, String pw) throws Exception {
+        var b = req("/api/keys/rotate").header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("{\"alg\":\"" + alg + "\"}"));
+        if (user != null) {
+            b.header("Authorization", "Basic " + Base64.getEncoder().encodeToString((user + ":" + pw).getBytes()));
+        }
+        return send(b);
+    }
+
+    @Test
+    void rotationNeedsTheIssuerAndTokensIssuedBeforeItStillWork() throws Exception {
+        String before = json.readTree(issue("PQC", "issuer", "issuer-test-pw").body()).get("token").asText();
+        assertThat(rotate("ML-DSA-65", null, null).statusCode()).isEqualTo(401);
+        assertThat(rotate("none", "issuer", "issuer-test-pw").statusCode()).isEqualTo(400);
+        var r = rotate("ML-DSA-65", "issuer", "issuer-test-pw");
+        assertThat(r.statusCode()).isEqualTo(200);
+        String newKid = json.readTree(r.body()).get("kid").asText();
+
+        String after = json.readTree(issue("PQC", "issuer", "issuer-test-pw").body()).get("token").asText();
+        assertThat(Jws.parse(after).parts().getFirst().header()).containsEntry("kid", newKid);
+        for (String t : new String[] {before, after}) {
+            assertThat(send(req("/api/whoami").header("Authorization", "Bearer " + t).GET()).statusCode()).isEqualTo(200);
+        }
+        JsonNode jwks = json.readTree(send(req("/.well-known/jwks.json").GET()).body()).get("keys");
+        assertThat(jwks.findValuesAsText("alg").stream().filter("ML-DSA-65"::equals).count()).isEqualTo(2);  // old + new
+    }
+
     @Test
     void hybridTokenVerifiesButIsNotAValidBearerToken() throws Exception {
         String token = json.readTree(issue("HYBRID", "issuer", "issuer-test-pw").body()).get("token").asText();

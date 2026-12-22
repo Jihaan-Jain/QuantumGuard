@@ -11,6 +11,9 @@ lab:
   post-quantum-algorithm: ML_DSA_65
   classical-cutoff: ${LAB_CLASSICAL_CUTOFF:}
   require-post-quantum: ${LAB_REQUIRE_PQ:false}
+  keys:
+    store-dir: ${LAB_KEY_DIR:}
+    store-password: ${LAB_KEY_PASSWORD:}
   issuer-account:
     username: ${LAB_ISSUER_USER:}
     password: ${LAB_ISSUER_PASSWORD:}

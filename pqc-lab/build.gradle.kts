@@ -27,6 +27,7 @@ dependencies {
     // independent implementations for interoperability tests
     testImplementation("com.nimbusds:nimbus-jose-jwt:10.5")
     testImplementation("com.google.crypto.tink:tink:1.18.0")   // Nimbus uses Tink for Ed25519
+    testImplementation("org.bouncycastle:bcpkix-jdk18on:1.82")  // test certificates for the TLS handshake tests
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -45,4 +46,6 @@ jmh {
     timeOnIteration = "1s"
     resultFormat = "JSON"
     jvmArgs = listOf("-Xms1g", "-Xmx1g")
+    // ./gradlew jmh -PjmhInclude=KemBenchmark runs one class; default runs all
+    providers.gradleProperty("jmhInclude").orNull?.let { includes = listOf(it) }
 }

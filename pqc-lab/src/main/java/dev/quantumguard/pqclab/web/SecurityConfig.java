@@ -28,7 +28,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.GET, "/.well-known/jwks.json", "/api/whoami").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/tokens/verify").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/tokens").hasRole("ISSUER")
+                        .requestMatchers(HttpMethod.POST, "/api/tokens", "/api/keys/rotate").hasRole("ISSUER")
                         .anyRequest().denyAll())
                 .build();
     }
