@@ -420,6 +420,8 @@ class _FileScan:
 
         if name == "getInstance" and obj_simple in JCA_ENGINES and arg_nodes:
             self._jca(n, obj_simple, arg_nodes)
+        elif name == "setProtocols" and arg_nodes:
+            self._tls_protocols(n, arg_nodes[0])
         elif name == "setNamedGroups" and arg_nodes:
             self._named_groups(n, arg_nodes[0], "SSLParameters.setNamedGroups")
         elif name == "setProperty" and obj_simple == "System" and len(arg_nodes) == 2 \
@@ -458,6 +460,38 @@ class _FileScan:
         f.apply_algorithm(info)
         f.operation = op
         self._followups(n, engine, f)
+
+    def _string_array(self, arg: Node) -> list[str] | None:
+        """Values of a String[] literal (or a single resolvable string); None when any element is dynamic."""
+        if arg.type == "array_creation_expression":
+            arg = next((c for c in arg.named_children if c.type == "array_initializer"), arg)
+        if arg.type == "array_initializer":
+            out = []
+            for el in arg.named_children:
+                v, _ = self.resolve(el)
+                if not isinstance(v, str):
+                    return None
+                out.append(v)
+            return out
+        v, _ = self.resolve(arg)
+        return [v] if isinstance(v, str) else None
+
+    def _tls_protocols(self, call: Node, arg: Node) -> None:
+        """SSLParameters/SSLSocket/SSLEngine.setProtocols: TLS versions the code enables."""
+        protocols = self._string_array(arg)
+        if not protocols:
+            f = self._new(call, "java.tls.protocols", UsageKind.ACTIVE_USAGE, api="setProtocols",
+                          operation=Operation.TLS, resolution=Resolution.UNRESOLVED)
+            f.notes.append(f"TLS protocols are dynamic: {_text(arg)[:80]}")
+            return
+        for p in protocols:
+            info = classify(p)
+            if info is None or info.family != "TLS":
+                continue                     # not a protocol name: not a crypto finding
+            f = self._new(call, "java.tls.protocols", UsageKind.ACTIVE_USAGE, api="setProtocols", raw_algorithm=p,
+                          operation=Operation.TLS, resolution=Resolution.LITERAL)
+            f.apply_algorithm(info)
+            f.operation = Operation.TLS
 
     def _named_groups(self, call: Node, arg: Node, api: str) -> None:
         """TLS key-exchange groups: which ones a service offers decides its harvest-now-decrypt-later exposure."""

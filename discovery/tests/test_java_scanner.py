@@ -213,3 +213,12 @@ def test_tls_named_groups_are_inventoried_per_group(repo):
 def test_dhkem_is_quantum_vulnerable(repo):
     [f] = active(repo({"K.java": 'class K { Object k() throws Exception { return javax.crypto.KEM.getInstance("DHKEM"); } }'}))
     assert (f.quantum_status.value, str(f.primitive)) == ("QUANTUM_VULNERABLE", "kem")
+
+
+def test_tls_protocol_versions_are_inventoried(repo):
+    src = """class P { void a(javax.net.ssl.SSLParameters p) { p.setProtocols(new String[] {"TLSv1.3", "TLSv1.1"}); }
+              void b(javax.net.ssl.SSLEngine e, String[] v) { e.setEnabledProtocols(v); e.setProtocols(v); }
+              void c(Foo f) { f.setProtocols(new String[] {"h2", "http/1.1"}); } }"""
+    fs = active(repo({"P.java": src}))
+    got = sorted((f.line, f.raw_algorithm, f.quantum_status.value) for f in fs)
+    assert got == [(1, "TLSv1.1", "CLASSICALLY_WEAK"), (1, "TLSv1.3", "CONTEXT_DEPENDENT"), (2, None, "UNKNOWN")]
