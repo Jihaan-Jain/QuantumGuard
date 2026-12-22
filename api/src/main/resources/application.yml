@@ -35,6 +35,8 @@ logging:
 quantumguard:
   scan:
     engine-command: ${QG_ENGINE_COMMAND:qg}
+    # optional ML suggestions (qg-ml, Phase 3); empty = off. A failing ML step never fails the scan.
+    ml-command: ${QG_ML_COMMAND:}
     allowed-roots: ${QG_ALLOWED_ROOTS:}
     timeout: ${QG_SCAN_TIMEOUT:10m}
     max-concurrent: 2

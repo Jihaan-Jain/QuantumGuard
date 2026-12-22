@@ -51,13 +51,13 @@ public class FindingService {
                               String language, String usageKind, String context, String algorithm, String label,
                               String quantumStatus, String operation, String resolution, double confidence,
                               boolean needsReview, Integer keySize, String curve, String api, String symbol,
-                              String evidence, Object notes, TriageView triage) {
+                              String evidence, Object notes, Object mlSuggestion, TriageView triage) {
         static FindingView of(Finding f, UUID scanId, FindingTriage t) {
             return new FindingView(f.getId(), scanId, f.getFindingKey(), f.getRuleId(), f.getPath(), f.getLine(),
                     f.getLanguage(), f.getUsageKind(), f.getContext(), f.getAlgorithm(), f.getLabel(),
                     f.getQuantumStatus(), f.getOperation(), f.getResolution(), f.getConfidence(), f.isNeedsReview(),
                     f.getKeySize(), f.getCurve(), f.getApi(), f.getSymbol(), f.getEvidence(),
-                    f.getDetails().get("notes"), TriageView.of(t));
+                    f.getDetails().get("notes"), f.getDetails().get("ml_suggestion"), TriageView.of(t));
         }
     }
 

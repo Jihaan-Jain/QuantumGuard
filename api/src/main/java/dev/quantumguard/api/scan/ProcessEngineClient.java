@@ -20,6 +20,8 @@ import org.springframework.stereotype.Component;
 /**
  * Invokes the `qg` CLI as a subprocess: argument vector (no shell), scrubbed environment (no DB credentials
  * leak to the child), hard timeout that kills the whole process tree, private temp dir removed afterwards.
+ * If an ML command is configured, `qg-ml suggest` then annotates unresolved findings. That step is optional:
+ * if it fails, the scan still succeeds without suggestions.
  */
 @Component
 public class ProcessEngineClient implements EngineClient {
@@ -42,40 +44,61 @@ public class ProcessEngineClient implements EngineClient {
             work = Files.createTempDirectory("qg-scan-");
             Path report = work.resolve("report.json");
             Path cbom = work.resolve("cbom.json");
-            Path stderr = work.resolve("stderr.log");
             List<String> cmd = new ArrayList<>(cfg.engineCommand());
             cmd.addAll(List.of("scan", repository.toString(), "--format", "json", "-o", report.toString(),
                     "--cbom-out", cbom.toString()));
-            ProcessBuilder pb = new ProcessBuilder(cmd)
-                    .directory(work.toFile())
-                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                    .redirectError(stderr.toFile());
-            Map<String, String> env = pb.environment();
-            String path = env.getOrDefault("PATH", "/usr/local/bin:/usr/bin:/bin");
-            env.clear();
-            env.put("PATH", path);
-            env.put("LANG", "C.UTF-8");
+            run("engine", cmd, work);
+            Path finalReport = report;
+            if (cfg.mlCommand() != null && !cfg.mlCommand().isEmpty()) {
+                Path annotated = work.resolve("report.ml.json");
+                List<String> ml = new ArrayList<>(cfg.mlCommand());
+                ml.addAll(List.of("suggest", report.toString(), "--repo", repository.toString(),
+                        "-o", annotated.toString()));
+                try {
+                    run("ml", ml, work);
+                    json.readValue(annotated.toFile(), MAP); // must be valid JSON to be used
+                    finalReport = annotated;
+                } catch (EngineException | IOException e) {
+                    log.warn("ML suggestion step failed; continuing without suggestions: {}", e.getMessage());
+                }
+            }
+            return new EngineResult(json.readValue(finalReport.toFile(), MAP), json.readValue(cbom.toFile(), MAP));
+        } catch (IOException e) {
+            throw new EngineException("engine output could not be read: " + e.getMessage());
+        } finally {
+            deleteQuietly(work);
+        }
+    }
 
+    private void run(String what, List<String> cmd, Path work) {
+        Path stderr = work.resolve(what + ".stderr.log");
+        ProcessBuilder pb = new ProcessBuilder(cmd)
+                .directory(work.toFile())
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(stderr.toFile());
+        Map<String, String> env = pb.environment();
+        String path = env.getOrDefault("PATH", "/usr/local/bin:/usr/bin:/bin");
+        env.clear();
+        env.put("PATH", path);
+        env.put("LANG", "C.UTF-8");
+        try {
             long t0 = System.nanoTime();
             Process p = pb.start();
             if (!p.waitFor(cfg.timeout().toMillis(), TimeUnit.MILLISECONDS)) {
                 p.descendants().forEach(ProcessHandle::destroyForcibly);
                 p.destroyForcibly();
-                throw new EngineException("engine timed out after " + cfg.timeout());
+                throw new EngineException(what + " timed out after " + cfg.timeout());
             }
             int code = p.exitValue();
-            log.info("engine finished exit={} durationMs={}", code, (System.nanoTime() - t0) / 1_000_000);
+            log.info("{} finished exit={} durationMs={}", what, code, (System.nanoTime() - t0) / 1_000_000);
             if (code != 0) {
-                throw new EngineException("engine exited with code " + code + ": " + tail(stderr));
+                throw new EngineException(what + " exited with code " + code + ": " + tail(stderr));
             }
-            return new EngineResult(json.readValue(report.toFile(), MAP), json.readValue(cbom.toFile(), MAP));
         } catch (IOException e) {
-            throw new EngineException("engine could not be run: " + e.getMessage());
+            throw new EngineException(what + " could not be run: " + e.getMessage());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new EngineException("engine run interrupted");
-        } finally {
-            deleteQuietly(work);
+            throw new EngineException(what + " run interrupted");
         }
     }
 

@@ -16,7 +16,11 @@ import org.junit.jupiter.api.Test;
 class ProcessEngineClientTest {
 
     private ProcessEngineClient client(Duration timeout, String... command) {
-        var scan = new QuantumGuardProperties.Scan(List.of(command), List.of("/tmp"), timeout, 1, 1, 1024 * 1024);
+        return client(timeout, List.of(), command);
+    }
+
+    private ProcessEngineClient client(Duration timeout, List<String> ml, String... command) {
+        var scan = new QuantumGuardProperties.Scan(List.of(command), ml, List.of("/tmp"), timeout, 1, 1, 1024 * 1024);
         var props = new QuantumGuardProperties(scan, new QuantumGuardProperties.Security(List.of()));
         return new ProcessEngineClient(props, new ObjectMapper());
     }
@@ -51,5 +55,24 @@ class ProcessEngineClientTest {
                         + "echo '{}' > \"$8\"", "qg");
         String env = (String) c.scan(Path.of("/tmp")).report().get("env");
         assertThat(env).contains("PATH").doesNotContain("HOME").doesNotContain("USER ").doesNotContain("JAVA_HOME");
+    }
+
+    private static final String FAKE_ENGINE = "printf '{\"findings\":[]}' > \"$6\"; echo '{}' > \"$8\"";
+
+    @Test
+    void mlStepAnnotatesReportWhenConfigured() {
+        // fake qg-ml: args are suggest <report> --repo <path> -o <out>; writes an annotated report to $6
+        var ml = List.of("sh", "-c", "printf '{\"findings\":[],\"ml\":{\"suggestions\":0}}' > \"$6\"", "qg-ml");
+        var c = client(Duration.ofSeconds(10), ml, "sh", "-c", FAKE_ENGINE, "qg");
+        assertThat(c.scan(Path.of("/tmp")).report()).containsKey("ml");
+    }
+
+    @Test
+    void mlFailureDoesNotFailTheScan() {
+        var ml = List.of("sh", "-c", "echo model missing >&2; exit 2", "qg-ml");
+        var c = client(Duration.ofSeconds(10), ml, "sh", "-c", FAKE_ENGINE, "qg");
+        var report = c.scan(Path.of("/tmp")).report();
+        assertThat(report).doesNotContainKey("ml");
+        assertThat(report).containsKey("findings");
     }
 }

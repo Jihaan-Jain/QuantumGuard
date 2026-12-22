@@ -17,6 +17,7 @@ public record QuantumGuardProperties(@Valid @NotNull Scan scan, @Valid @NotNull 
 
     public record Scan(
             @NotEmpty List<String> engineCommand,
+            List<String> mlCommand,   // optional: `qg-ml` for ML suggestions; empty/absent disables them
             @NotEmpty List<String> allowedRoots,
             @NotNull Duration timeout,
             @Min(1) int maxConcurrent,
