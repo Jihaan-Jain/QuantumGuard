@@ -4,10 +4,10 @@ Target: ~30 days. One working vertical slice at a time, tests green before expan
 
 | # | Phase | Status |
 |---|---|---|
-| 1 | Discovery engine: Java/Python/config/keys/deps → findings + CycloneDX CBOM | **Done** (94 tests; both samples P=R=1.0; CBOM schema-valid) |
-| 2 | Enterprise API (Spring Boot + PostgreSQL): store scans, findings history, auth/RBAC | **Done** (18 tests on real Postgres; Docker stack verified) |
+| 1 | Discovery engine: Java/Python/config/keys/deps → findings + CycloneDX CBOM | **Done** (101 tests; 3 samples P=R=1.0; CBOM schema-valid) |
+| 2 | Enterprise API (Spring Boot + PostgreSQL): store scans, findings history, auth/RBAC | **Done** (31 tests with Phase 4, on real Postgres; Docker stack verified) |
 | 3 | ML triage: algorithm suggestions for unresolved call sites, from a 52-repo pinned corpus, repo-grouped CV | **Done** (see `ml/reports/EVALUATION.md`) |
-| 4 | Dependency graph + explainable risk rules (exposure, data sensitivity, retention, dependents) | Planned |
+| 4 | Dependency graph + explainable risk rules (exposure, data sensitivity, retention, dependents) | **Done** (see `docs/RISK_MODEL.md`) |
 | 5 | PQC lab: RSA→ML-DSA Spring signing service on JDK 24, JWS/JWT interop, benchmarks, failing cases | Planned |
 | 6 | Engineering agent: sandboxed investigation, patch in isolated branch, tests, human approval, audit log | Planned |
 | 7 | React dashboard, CI/CD, docs | Planned |
@@ -22,6 +22,25 @@ Target: ~30 days. One working vertical slice at a time, tests green before expan
 - Weak spots: PQC (11 examples, recall 0), legacy symmetric (recall 0.27), and rare classes pulled towards RSA.
 - Scanning the corpus exposed and fixed engine bugs: Java memory (2.66 GB → 142 MB peak on Keycloak), cross-file
   constant scope, and 6 algorithms missing from the catalog (42 sites wrongly left "unresolved").
+
+## Phase 4 results
+
+- The engine now reports each repo's published packages and declared dependencies. Test-scoped dependencies,
+  dev extras and test-fixture build files are excluded, and `${...}` coordinates are never guessed.
+- Across the 52-repo corpus the graph finds 46 real cross-repo edges (e.g. `cxf → ws-wss4j → santuario xmlsec`).
+  Excluding test scope removed 11 spurious ones.
+- Risk: explainable factors (algorithm, Mosca/HNDL for confidentiality, sensitivity, criticality, exposure,
+  blast radius, long-lived certificates, test code ×0.25). Shared libraries inherit their consumers' context.
+- Verified on the Docker stack: the V2 migration applied over existing Phase 2 data, the
+  `payments-gateway → crypto-commons` edge was found, and the library ranks 88 CRITICAL with every point explained.
+- A rule test caught a real crash (`Set.of(..).contains(null)` on findings without a primitive) before it shipped.
+
+## Known gaps (Phase 4)
+
+- Package identity is self-asserted by build files and reports, so a report can fake an edge (THREAT_MODEL).
+- Gradle repos publish no coordinates yet. Only Maven and PyPI are covered (no npm or Go).
+- Weights are policy, not calibrated, and ties within a band are common.
+- Risk is computed on read. That suits hundreds of repos; materialise it for thousands.
 
 ## Known gaps (Phase 3)
 

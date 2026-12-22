@@ -35,8 +35,11 @@
 | `repository` | Registered codebases + business context. `PathPolicy` confines paths to allowed roots |
 | `scan` | `ScanService` (start/upload/diff), `ScanRunner` (async worker, restart recovery), `ProcessEngineClient` (subprocess), `ScanIngestionService` (validates and stores reports in one transaction) |
 | `finding` | Filtered, paged queries (JPA Specifications). Triage keyed by fingerprint, with optimistic locking |
+| `graph` | Repo→repo dependency graph from scan inventories (one SQL join over latest completed scans), transitive dependents |
+| `risk` | `RiskModel` (pure, explainable rules), `RiskService` (effective context inherited from dependents, Mosca), portfolio |
 | `audit` | Append-only audit trail, written in the same transaction as the change |
 | `config` | Typed settings (fail fast if missing), security/RBAC, bounded scan executor, request-id filter |
 
-Tables: `code_repository`, `scan` (summary/CBOM/errors as jsonb), `finding`, `finding_triage`, `audit_event`
-(Flyway `V1__init.sql`, Hibernate in `validate` mode).
+Tables: `code_repository`, `scan` (summary/CBOM/errors as jsonb), `finding`, `finding_triage`, `audit_event`,
+`scan_package` (published/declared package URLs per scan). Flyway `V1__init.sql` and `V2__dependency_graph_and_risk.sql`,
+Hibernate in `validate` mode.

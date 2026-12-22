@@ -61,17 +61,41 @@ cd api && ./gradlew test                                  # needs Docker (Testco
 
 | Check | Result |
 |---|---|
-| Discovery engine tests (unit, integration, safety) | 94 passed |
-| API tests: unit + integration on real PostgreSQL (Testcontainers) driving the real engine | 18 passed |
+| Discovery engine tests (unit, integration, safety) | 101 passed |
+| API tests: unit + integration on real PostgreSQL (Testcontainers) driving the real engine | 31 passed |
 | Docker Compose stack: scan via API, filters, diff, path allow-list, JSON logs | verified manually |
 | `payments-gateway-java` vs ground truth (25 expected findings) | precision 1.00, recall 1.00 |
 | `kyc-service-python` vs ground truth (25 expected findings) | precision 1.00, recall 1.00 |
+| `crypto-commons-java` (shared library sample) vs ground truth (5 expected findings) | precision 1.00, recall 1.00 |
 | CBOM validated against the official CycloneDX 1.6 JSON schema | valid (both samples, with and without test code) |
 
 **How to read these numbers:** I wrote both the sample repos and their ground truth to exercise specific
 rules and traps. A perfect score shows the rules do what they were designed to do. It says nothing about
 accuracy on unseen code. Running the engine over 52 real open-source repos (Phase 3) found and fixed real
 bugs. A head-to-head comparison against CBOMkit/Semgrep is still open.
+
+## Dependency graph and risk (Phase 4)
+
+"Which crypto do we fix first?" Each finding gets a score made of named factors, each with a reason:
+- the algorithm
+- Mosca's inequality for harvest-now-decrypt-later (confidentiality only, against the 2035 deadline from the
+  NIST IR 8547 draft)
+- data sensitivity, business criticality and internet exposure
+- blast radius: how many repos depend on this one, from a graph built out of what each repo publishes and declares
+
+A shared library inherits the most demanding context of the services that use it, so this is what the API returns:
+
+```
+88 CRITICAL  RSA  crypto-commons/EnvelopeEncryption.java:33
+   +35  breakable by a cryptographically relevant quantum computer (Shor)
+   +20  data kept 10y (inherited from payments-gateway) + migration 3y = 13y > 9y left before 2035
+   +12  RESTRICTED data (inherited from payments-gateway)
+    +9  CRITICAL business criticality (inherited from payments-gateway)
+    +8  reachable from the internet (inherited from payments-gateway)
+    +4  shared code: 1 other repository depends on it
+```
+
+Rules, weights and limitations: [docs/RISK_MODEL.md](docs/RISK_MODEL.md). Endpoints: [docs/API.md](docs/API.md).
 
 ## ML triage (Phase 3)
 
@@ -106,8 +130,8 @@ qg scan REPO --format json -o r.json && .venv/bin/qg-ml suggest r.json --repo RE
 discovery/            Python discovery engine (CLI `qg`), tests, ground truth
 api/                  Spring Boot API (Java 17), Flyway migrations, Testcontainers tests
 ml/                   ML triage (CLI `qg-ml`): pinned corpus manifest, dataset, training, reports/
-samples/              Fixture repos (fictional companies; the committed key/cert are throwaway test fixtures)
-docs/                 ARCHITECTURE, DECISIONS, THREAT_MODEL
+samples/              Fixture repos (fictional companies; payments depends on crypto-commons; the committed key/cert are throwaway test fixtures)
+docs/                 ARCHITECTURE, API, DECISIONS, RISK_MODEL, THREAT_MODEL
 .github/workflows/    CI: engine tests + ground truth, API tests, image build
 Dockerfile, docker-compose.yml   API + engine image, Postgres; secrets from .env
 ```

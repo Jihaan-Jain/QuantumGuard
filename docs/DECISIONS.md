@@ -59,3 +59,15 @@ inside fold-to-fold noise (sd 0.03–0.08), so I kept the simplest. One change d
 reason: predictions are limited to groups seen with the same API in the training fold (a `Mac` is never a
 plain hash), taking macro-F1 from 0.643 to 0.668. BLAS is pinned to one thread: on this small sparse problem
 threading made training ~35× slower.
+
+**D-015: Risk is a sum of named, explained factors, not a model.** Every point has a sentence a reviewer can
+check, and the weights are a written policy (docs/RISK_MODEL.md). Rejected: an ML risk score. There is no
+ground truth for "quantum risk", so any learned score would encode my own assumptions with false precision.
+HNDL points apply only to confidentiality uses (Mosca's inequality, 2035 policy deadline from the NIST IR 8547
+draft). An unknown use is treated as confidentiality, and the reason says that is the worst case.
+
+**D-016: Shared code inherits its consumers' context, and the graph comes from build files.** A library holds
+no data of its own, so it is judged by the most demanding context among the repos that depend on it, and
+every inherited value names its source. Edges come from package identity (what a repo publishes, from what
+another declares), recomputed from the latest scans on each request. Rejected: manually drawn dependency edges,
+which go stale. Test-scoped dependencies are excluded, because they never ship.

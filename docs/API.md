@@ -1,4 +1,4 @@
-# API (Phase 2)
+# API (Phases 2 and 4)
 
 Base path `/api/v1`. HTTP Basic, stateless. Errors are RFC 7807 problem details. Every response carries `X-Request-Id`.
 
@@ -16,10 +16,19 @@ Base path `/api/v1`. HTTP Basic, stateless. Errors are RFC 7807 problem details.
 | `GET /scans/{id}/diff` | VIEWER | Findings introduced/resolved vs the previous completed scan |
 | `GET /findings/{id}` | VIEWER | One finding with triage |
 | `PUT /findings/{id}/triage` | ANALYST | `{"state", "comment", "version"}`; FALSE_POSITIVE/ACCEPTED_RISK need a comment; stale `version` → 409 |
+| `GET /graph` | VIEWER | Repository dependency graph: nodes (published package URLs) and edges `consumer → provider` with the linking packages |
+| `GET /repositories/{id}/dependents` | VIEWER | Direct and transitive dependents (who is affected if this repo's crypto changes) |
+| `GET /repositories/{id}/risk?limit=50` | VIEWER | Effective context (with what was inherited, from whom), Mosca result, findings ranked by score, each with its factors |
+| `GET /risk` | VIEWER | Portfolio: every repository ranked by its highest score, with band counts and its top finding explained |
 | `GET /audit` | ADMIN | Append-only audit trail |
 | `GET /actuator/health` | public | Liveness/readiness; `/actuator/prometheus`, `/metrics` need ADMIN |
 
 Roles: `ADMIN > ANALYST > VIEWER`. `CI` is separate and can only upload.
+
+Repository registration accepts an optional `migrationYears` (0–30), Mosca's *y*. When absent, the policy
+default (3) applies. Uploaded reports may include the engine's `project` inventory
+(`{"components": [purl], "dependencies": [purl]}`). Each entry must be a `pkg:maven` or `pkg:pypi` URL, and
+any invalid entry rejects the whole upload. Scoring rules: [RISK_MODEL.md](RISK_MODEL.md).
 
 ## Try it
 
