@@ -32,10 +32,32 @@ services:
       QUANTUMGUARD_SECURITY_USERS_2_USERNAME: ci
       QUANTUMGUARD_SECURITY_USERS_2_PASSWORD: ${QG_CI_PASSWORD:?set QG_CI_PASSWORD in .env}
       QUANTUMGUARD_SECURITY_USERS_2_ROLES_0: CI
+      # engineering agent (opt-in profile "agent"); empty = investigation endpoints answer 503
+      QG_AGENT_URL: ${QG_AGENT_URL:-}
+      QG_AGENT_TOKEN: ${QG_AGENT_TOKEN:-}
     volumes:
       - ./samples:/repos/samples:ro   # repositories to scan, read-only
     ports:
       - "8090:8080"
+
+  # Phase 6 engineering agent: `docker compose --profile agent up`. It starts sandbox containers through the host
+  # Docker daemon (socket mount = root-equivalent on the host), so it is opt-in, has no published port, and its data
+  # directory is mounted at the SAME absolute path as on the host: the sandbox bind-mounts host paths.
+  agent:
+    profiles: ["agent"]
+    build:
+      context: .
+      dockerfile: agent/Dockerfile
+    user: "${QG_AGENT_UID:-1000}:${QG_AGENT_GID:-1000}"
+    group_add: ["${QG_DOCKER_GID:-nogroup}"]   # group id of /var/run/docker.sock
+    environment:
+      QG_AGENT_TOKEN: ${QG_AGENT_TOKEN:-}           # the agent refuses to start without 24+ characters
+      QG_AGENT_DATA: ${QG_AGENT_DATA:-/qg-agent-data-not-set}
+      QG_AGENT_ALLOWED_ROOTS: /repos
+    volumes:
+      - ./samples:/repos/samples:ro
+      - ${QG_AGENT_DATA:-/qg-agent-data-not-set}:${QG_AGENT_DATA:-/qg-agent-data-not-set}
+      - /var/run/docker.sock:/var/run/docker.sock
 
 volumes:
   pgdata:

@@ -71,6 +71,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew --no-daemon test   # benchmarks are not run in CI: shared runners give noisy numbers
 
+  agent:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv venv .venv -p 3.12 && uv pip install -p .venv -e ../discovery -e '.[dev]'
+      - uses: docker/setup-buildx-action@v3
+      # sandbox images are built from trusted inputs; the GitHub cache keeps Maven Central/PyPI traffic low
+      - uses: docker/build-push-action@v6
+        with:
+          context: agent/sandbox/java
+          tags: qg-sandbox-java:1
+          load: true
+          cache-from: type=gha,scope=qg-sandbox-java
+          cache-to: type=gha,mode=max,scope=qg-sandbox-java
+      - uses: docker/build-push-action@v6
+        with:
+          context: agent/sandbox/python
+          tags: qg-sandbox-python:1
+          load: true
+          cache-from: type=gha,scope=qg-sandbox-python
+          cache-to: type=gha,mode=max,scope=qg-sandbox-python
+      - run: .venv/bin/pytest -q -rs   # includes the real-sandbox tests (network, read-only root, capabilities)
+
   image:
     runs-on: ubuntu-latest
     needs: [discovery, api]

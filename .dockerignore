@@ -5,3 +5,8 @@
 api/build
 api/.gradle
 .git
+ml/data
+agent-data
+**/build
+**/.gradle
+**/target
