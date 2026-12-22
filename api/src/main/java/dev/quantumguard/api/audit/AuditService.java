@@ -18,4 +18,13 @@ public class AuditService {
     public void record(String actor, String action, String targetType, Object targetId, Map<String, Object> details) {
         events.save(new AuditEvent(actor, action, targetType, String.valueOf(targetId), details));
     }
+
+    /**
+     * For refusals: commits on its own, so the record survives the caller's transaction rolling back because of the
+     * very exception that refuses the action.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void recordRefusal(String actor, String action, String targetType, Object targetId, Map<String, Object> details) {
+        events.save(new AuditEvent(actor, action, targetType, String.valueOf(targetId), details));
+    }
 }

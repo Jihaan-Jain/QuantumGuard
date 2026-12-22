@@ -42,3 +42,8 @@ quantumguard:
     max-concurrent: 2
     queue-capacity: 20
     max-upload-bytes: 20971520
+  # optional engineering agent (Phase 6); without url+token the investigation endpoints answer 503
+  agent:
+    url: ${QG_AGENT_URL:}
+    token: ${QG_AGENT_TOKEN:}
+    timeout: 30s
