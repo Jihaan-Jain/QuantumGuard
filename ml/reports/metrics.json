@@ -1,0 +1,618 @@
+{
+ "cv": {
+  "n": 1210,
+  "repos": 39,
+  "labels": [
+   "DSA_DH",
+   "ECC",
+   "HASH_LEGACY",
+   "HASH_MODERN",
+   "MAC_KDF",
+   "PQC",
+   "RSA",
+   "SYM_LEGACY",
+   "SYM_MODERN",
+   "TLS"
+  ],
+  "model": {
+   "accuracy": 0.8223,
+   "macro_f1": 0.6679,
+   "weighted_f1": 0.8092,
+   "macro_f1_fold_mean": 0.688,
+   "macro_f1_fold_std": 0.0804
+  },
+  "baseline_api_prior": {
+   "accuracy": 0.7306,
+   "macro_f1": 0.4251,
+   "macro_f1_fold_mean": 0.4383
+  },
+  "quantum_vulnerable_pk": {
+   "precision": 0.9549,
+   "recall": 0.9399,
+   "support": 383
+  },
+  "calibration": {
+   "ece": 0.0897,
+   "brier": 0.2841
+  },
+  "selective": [
+   {
+    "threshold": 0.0,
+    "coverage": 1.0,
+    "accuracy": 0.8223
+   },
+   {
+    "threshold": 0.5,
+    "coverage": 0.857,
+    "accuracy": 0.8563
+   },
+   {
+    "threshold": 0.6,
+    "coverage": 0.624,
+    "accuracy": 0.8954
+   },
+   {
+    "threshold": 0.7,
+    "coverage": 0.5347,
+    "accuracy": 0.932
+   },
+   {
+    "threshold": 0.8,
+    "coverage": 0.4298,
+    "accuracy": 0.9635
+   },
+   {
+    "threshold": 0.9,
+    "coverage": 0.3157,
+    "accuracy": 0.9843
+   }
+  ],
+  "by_language": {
+   "java": {
+    "n": 1121,
+    "model_accuracy": 0.8198,
+    "baseline_accuracy": 0.7252
+   },
+   "python": {
+    "n": 89,
+    "model_accuracy": 0.8539,
+    "baseline_accuracy": 0.7978
+   }
+  },
+  "chosen_c_per_fold": [
+   0.3,
+   10.0,
+   10.0,
+   10.0,
+   10.0
+  ],
+  "per_class": {
+   "DSA_DH": {
+    "precision": 0.5625,
+    "recall": 0.5625,
+    "f1-score": 0.5625,
+    "support": 16.0
+   },
+   "ECC": {
+    "precision": 0.7613636363636364,
+    "recall": 0.6203703703703703,
+    "f1-score": 0.6836734693877551,
+    "support": 108.0
+   },
+   "HASH_LEGACY": {
+    "precision": 0.6138613861386139,
+    "recall": 0.6526315789473685,
+    "f1-score": 0.6326530612244898,
+    "support": 95.0
+   },
+   "HASH_MODERN": {
+    "precision": 0.7681159420289855,
+    "recall": 0.7210884353741497,
+    "f1-score": 0.743859649122807,
+    "support": 147.0
+   },
+   "MAC_KDF": {
+    "precision": 0.8,
+    "recall": 0.9908256880733946,
+    "f1-score": 0.8852459016393442,
+    "support": 109.0
+   },
+   "PQC": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1-score": 0.0,
+    "support": 11.0
+   },
+   "RSA": {
+    "precision": 0.8205128205128205,
+    "recall": 0.8648648648648649,
+    "f1-score": 0.8421052631578947,
+    "support": 259.0
+   },
+   "SYM_LEGACY": {
+    "precision": 0.9375,
+    "recall": 0.26785714285714285,
+    "f1-score": 0.4166666666666667,
+    "support": 56.0
+   },
+   "SYM_MODERN": {
+    "precision": 0.8549618320610687,
+    "recall": 0.9781659388646288,
+    "f1-score": 0.9124236252545825,
+    "support": 229.0
+   },
+   "TLS": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 180.0
+   },
+   "accuracy": 0.8223140495867769,
+   "macro avg": {
+    "precision": 0.7118815617105124,
+    "recall": 0.6658304019351919,
+    "f1-score": 0.667912763645354,
+    "support": 1210.0
+   },
+   "weighted avg": {
+    "precision": 0.8185588660690141,
+    "recall": 0.8223140495867769,
+    "f1-score": 0.8092244246979113,
+    "support": 1210.0
+   }
+  },
+  "confusion_matrix": {
+   "labels": [
+    "DSA_DH",
+    "ECC",
+    "HASH_LEGACY",
+    "HASH_MODERN",
+    "MAC_KDF",
+    "PQC",
+    "RSA",
+    "SYM_LEGACY",
+    "SYM_MODERN",
+    "TLS"
+   ],
+   "matrix": [
+    [
+     9,
+     1,
+     0,
+     0,
+     0,
+     1,
+     5,
+     0,
+     0,
+     0
+    ],
+    [
+     2,
+     67,
+     1,
+     0,
+     4,
+     0,
+     34,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     62,
+     32,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     3,
+     38,
+     106,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     108,
+     0,
+     0,
+     0,
+     1,
+     0
+    ],
+    [
+     2,
+     2,
+     0,
+     0,
+     0,
+     0,
+     6,
+     0,
+     1,
+     0
+    ],
+    [
+     3,
+     15,
+     0,
+     0,
+     8,
+     0,
+     224,
+     0,
+     9,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     14,
+     0,
+     0,
+     15,
+     27,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     4,
+     1,
+     224,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     180
+    ]
+   ]
+  },
+  "by_language_counts": {
+   "python": 89,
+   "java": 1121
+  }
+ },
+ "ablations": {
+  "no_call_line_identifiers": {
+   "accuracy": 0.8289,
+   "macro_f1": 0.6723,
+   "weighted_f1": 0.8146,
+   "macro_f1_fold_mean": 0.6941,
+   "macro_f1_fold_std": 0.0821
+  },
+  "no_context_window": {
+   "accuracy": 0.7736,
+   "macro_f1": 0.6072,
+   "weighted_f1": 0.7577,
+   "macro_f1_fold_mean": 0.5945,
+   "macro_f1_fold_std": 0.0391
+  },
+  "no_imports": {
+   "accuracy": 0.8455,
+   "macro_f1": 0.7048,
+   "weighted_f1": 0.8325,
+   "macro_f1_fold_mean": 0.7051,
+   "macro_f1_fold_std": 0.0507
+  },
+  "no_symbol_and_path": {
+   "accuracy": 0.8182,
+   "macro_f1": 0.6601,
+   "weighted_f1": 0.8035,
+   "macro_f1_fold_mean": 0.6783,
+   "macro_f1_fold_std": 0.0678
+  },
+  "api_only": {
+   "accuracy": 0.6653,
+   "macro_f1": 0.4384,
+   "weighted_f1": 0.6263,
+   "macro_f1_fold_mean": 0.4018,
+   "macro_f1_fold_std": 0.0408
+  },
+  "without_api_constraint": {
+   "accuracy": 0.7967,
+   "macro_f1": 0.6432,
+   "weighted_f1": 0.7808,
+   "macro_f1_fold_mean": 0.6722,
+   "macro_f1_fold_std": 0.0816
+  }
+ },
+ "final": {
+  "meta": {
+   "model_version": "0.1.0+904063dcaeb103dc",
+   "trained_at": "2026-12-22T20:01:50+00:00",
+   "n_examples": 1210,
+   "classes": [
+    "DSA_DH",
+    "ECC",
+    "HASH_LEGACY",
+    "HASH_MODERN",
+    "MAC_KDF",
+    "PQC",
+    "RSA",
+    "SYM_LEGACY",
+    "SYM_MODERN",
+    "TLS"
+   ],
+   "C": 10.0,
+   "cv_macro_f1": 0.6679,
+   "cv_accuracy": 0.8223,
+   "api_groups": {
+    "hmac.new": [
+     "MAC_KDF"
+    ],
+    "jwt.encode": [
+     "ECC",
+     "MAC_KDF",
+     "RSA"
+    ],
+    "SSLContext.getInstance": [
+     "TLS"
+    ],
+    "Mac.getInstance": [
+     "MAC_KDF"
+    ],
+    "MessageDigest.getInstance": [
+     "ECC",
+     "HASH_LEGACY",
+     "HASH_MODERN"
+    ],
+    "Cipher.getInstance": [
+     "RSA",
+     "SYM_LEGACY",
+     "SYM_MODERN"
+    ],
+    "SecretKeyFactory.getInstance": [
+     "MAC_KDF",
+     "SYM_LEGACY"
+    ],
+    "KeyPairGenerator.getInstance": [
+     "DSA_DH",
+     "ECC",
+     "PQC",
+     "RSA"
+    ],
+    "KeyGenerator.getInstance": [
+     "MAC_KDF",
+     "SYM_LEGACY",
+     "SYM_MODERN"
+    ],
+    "KeyFactory.getInstance": [
+     "DSA_DH",
+     "ECC",
+     "PQC",
+     "RSA"
+    ],
+    "KeyAgreement.getInstance": [
+     "ECC"
+    ],
+    "Signature.getInstance": [
+     "DSA_DH",
+     "ECC",
+     "PQC",
+     "RSA"
+    ],
+    "hashlib.new": [
+     "HASH_LEGACY"
+    ],
+    "ssl.SSLContext": [
+     "TLS"
+    ],
+    "KEM.getInstance": [
+     "PQC"
+    ],
+    "jose.jwt.encode": [
+     "MAC_KDF"
+    ],
+    "jwt.decode": [
+     "ECC",
+     "MAC_KDF",
+     "RSA"
+    ],
+    "jose.jwt.decode": [
+     "MAC_KDF",
+     "RSA"
+    ],
+    "hmac.digest": [
+     "MAC_KDF"
+    ],
+    "hashlib.pbkdf2_hmac": [
+     "MAC_KDF"
+    ]
+   }
+  },
+  "top_features": {
+   "DSA_DH": [
+    "ctx:dsa",
+    "sym:dsa",
+    "ctx:factory",
+    "ctx:private",
+    "imp:dsa",
+    "ctx:pair",
+    "ctx:return",
+    "ctx:generate"
+   ],
+   "ECC": [
+    "ctx:ec",
+    "imp:ec",
+    "ctx:ecdsa",
+    "call:ec",
+    "sym:ec",
+    "ctx:spec",
+    "ctx:gen",
+    "ctx:curve"
+   ],
+   "HASH_LEGACY": [
+    "api:MessageDigest.getInstance",
+    "ctx:1",
+    "ctx:digest",
+    "imp:digest",
+    "ctx:md",
+    "sym:1",
+    "imp:message",
+    "call:md"
+   ],
+   "HASH_MODERN": [
+    "ctx:digest",
+    "api:MessageDigest.getInstance",
+    "imp:message",
+    "imp:digest",
+    "ctx:256",
+    "ctx:hash",
+    "sym:256",
+    "ctx:url"
+   ],
+   "MAC_KDF": [
+    "ctx:hmac",
+    "ctx:mac",
+    "api:Mac.getInstance",
+    "ctx:secret",
+    "imp:hmac",
+    "sym:hmac",
+    "imp:mac",
+    "ctx:encode"
+   ],
+   "PQC": [
+    "ctx:ml",
+    "ctx:kem",
+    "call:crypto",
+    "sym:ml",
+    "call:mozilla",
+    "call:jss",
+    "sym:dsa",
+    "call:provider"
+   ],
+   "RSA": [
+    "ctx:rsa",
+    "call:rsa",
+    "ctx:2048",
+    "api:KeyPairGenerator.getInstance",
+    "sym:rsa",
+    "ctx:pair",
+    "imp:rsa",
+    "ctx:pkcs"
+   ],
+   "SYM_LEGACY": [
+    "ctx:cipher",
+    "ctx:des",
+    "ctx:sede",
+    "ctx:de",
+    "sym:triple",
+    "ctx:tripledes",
+    "sym:des",
+    "ctx:secret"
+   ],
+   "SYM_MODERN": [
+    "ctx:init",
+    "ctx:128",
+    "api:KeyGenerator.getInstance",
+    "ctx:keygen",
+    "ctx:aes",
+    "sym:aes",
+    "ctx:secret",
+    "ctx:iv"
+   ],
+   "TLS": [
+    "ctx:ssl",
+    "ctx:context",
+    "imp:ssl",
+    "ctx:trust",
+    "api:SSLContext.getInstance",
+    "ctx:manager",
+    "ctx:null",
+    "imp:trust"
+   ]
+  }
+ },
+ "unresolved": {
+  "n": 527,
+  "review": {
+   "labelled": 40,
+   "multiple": 15,
+   "single": 25,
+   "correct": 19,
+   "hi": 19,
+   "hi_correct": 16,
+   "errors": [
+    [
+     "PublicKeySecurityHandler.java",
+     "SYM_LEGACY",
+     "SYM_MODERN",
+     "0.808"
+    ],
+    [
+     "SignatureEDDSA.java",
+     "ECC",
+     "RSA",
+     "0.933"
+    ],
+    [
+     "CMCRequest.java",
+     "HASH_MODERN",
+     "HASH_LEGACY",
+     "0.617"
+    ],
+    [
+     "SignatureDSA.java",
+     "DSA_DH",
+     "RSA",
+     "0.851"
+    ],
+    [
+     "StaxMLDSAKeyValueInboundTest.java",
+     "PQC",
+     "RSA",
+     "0.505"
+    ],
+    [
+     "GeneratedMlDsaKeyProviderFactory.java",
+     "PQC",
+     "ECC",
+     "0.315"
+    ]
+   ]
+  },
+  "predicted": {
+   "MAC_KDF": 150,
+   "RSA": 122,
+   "SYM_MODERN": 57,
+   "HASH_LEGACY": 51,
+   "ECC": 50,
+   "HASH_MODERN": 44,
+   "TLS": 36,
+   "DSA_DH": 7,
+   "SYM_LEGACY": 5,
+   "PQC": 5
+  },
+  "coverage_08": 0.5464895635673624
+ }
+}
