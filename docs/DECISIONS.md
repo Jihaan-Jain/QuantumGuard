@@ -96,3 +96,22 @@ PBKDF2 + AES-GCM with the AAD bound to `kid|alg`, and kids are RFC 7638 thumbpri
 or swapped silently. A retired key keeps its public part for the token-TTL window and loses its private part
 immediately. A KMS/HSM backend would replace `EncryptedKeyStore` and sign remotely. It is not built here because it
 needs cloud accounts or hardware, and vendors' ML-DSA support still differs.
+
+**D-021: The agent is deterministic.** Plans come from engine findings, a knowledge base whose every claim cites a
+test or standard, and recipes with explicit preconditions. Repository text never reaches a component that follows
+instructions, so prompt injection has no target, and every investigation is reproducible in tests. An LLM planner
+can be added behind the same gates (sandbox tests, rescan, four-eyes); choosing a provider is out of scope.
+
+**D-022: The sandbox never gets network access; dependencies come from trusted image builds.** Repository tests run
+offline against a toolchain baked into our images from pinned inputs (Maven local-repository tail, pip
+requirements). The alternative, letting the repository's build resolve dependencies online, would run untrusted
+build files and plugins with network egress. A build that needs more fails offline, visibly.
+
+**D-023: Recipes are anchored edits against the baseline, applied all-or-nothing.** An edit must find its exact text
+exactly once on its line, or nothing in that recipe is written. Commits are built by re-applying the edits of
+recipes 1..k to the baseline, never by cherry-picking: neighbouring edits from different recipes made cherry-picks
+conflict in the first live run, and re-applying makes "this recipe alone" well defined for culprit isolation.
+
+**D-024: Four-eyes is enforced at three layers.** The agent refuses a self-approval, the API refuses before calling the
+agent, and the database refuses `decided_by = requested_by`. Refusals are audited with `REQUIRES_NEW`, so the
+transaction rollback caused by the refusal cannot erase its record.

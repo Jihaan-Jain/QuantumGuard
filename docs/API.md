@@ -1,4 +1,4 @@
-# API (Phases 2 and 4)
+# API (Phases 2, 4 and 6)
 
 Base path `/api/v1`. HTTP Basic, stateless. Errors are RFC 7807 problem details. Every response carries `X-Request-Id`.
 
@@ -21,6 +21,11 @@ Base path `/api/v1`. HTTP Basic, stateless. Errors are RFC 7807 problem details.
 | `GET /repositories/{id}/risk?limit=50` | VIEWER | Effective context (with what was inherited, from whom), Mosca result, findings ranked by score, each with its factors |
 | `GET /risk` | VIEWER | Portfolio: every repository ranked by its highest score, with band counts and its top finding explained |
 | `GET /audit` | ADMIN | Append-only audit trail |
+| `POST /repositories/{id}/investigations` | ANALYST | Start an agent investigation → `202` (needs `QG_AGENT_URL`/`QG_AGENT_TOKEN`, else `503`) |
+| `GET /repositories/{id}/investigations` | VIEWER | Investigations of a repository: who requested, who decided |
+| `GET /investigations/{id}`, `GET /investigations/{id}/report` | VIEWER | State (plan, tests, rescan) / Markdown report |
+| `POST /investigations/{id}/decision` | ADMIN | `{"approve", "comment"}`; the requester can never decide (`409`); decided once only |
+| `GET /investigations/{id}/audit`, `GET /investigations/{id}/patch` | ADMIN | Agent's hash-chained audit (verified on read) / approved patch (`git am`) |
 | `GET /actuator/health` | public | Liveness/readiness; `/actuator/prometheus`, `/metrics` need ADMIN |
 
 Roles: `ADMIN > ANALYST > VIEWER`. `CI` is separate and can only upload.

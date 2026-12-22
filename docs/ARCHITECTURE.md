@@ -28,6 +28,22 @@
 | `cbom.py` | CycloneDX 1.6 export (algorithms, certificates, key material, libraries) |
 | `evaluate.py` | Precision/recall against ground truth located by source substring |
 
+## Engineering agent (`agent/`, package `quantumguard_agent`, Python)
+
+| Module | Responsibility |
+|---|---|
+| `workspace` | Copy of the source (regular files only) → fresh git repo, baseline commit, migration branch; locked-down git |
+| `knowledge` | Finding → category; migration target, steps and cited evidence per category |
+| `recipes` | Anchored, precondition-checked code changes, or refusals with reasons |
+| `planner` | Per-finding decision: AUTO_PATCH / PLAN_ONLY / BLOCKED / NO_ACTION |
+| `sandbox` | Hardened offline `docker run` of Maven/pytest; JUnit XML results |
+| `investigate` | Workflow, culprit isolation, rescan, approval; `Store` on disk |
+| `audit` | Hash-chained JSONL plus content-addressed evidence; `verify` |
+| `report`, `service`, `cli` | Markdown report (quoted repo text), FastAPI service, `qg-agent` |
+
+The Spring API (`api/.../agent/`) is the front door: users, RBAC, four-eyes, its own audit events; it calls the
+agent with a service token.
+
 ## PQC lab (`pqc-lab/`, package `dev.quantumguard.pqclab`, JDK 25)
 
 | Package | Responsibility |

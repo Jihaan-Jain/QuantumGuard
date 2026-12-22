@@ -9,7 +9,7 @@ Target: ~30 days. One working vertical slice at a time, tests green before expan
 | 3 | ML triage: algorithm suggestions for unresolved call sites, from a 52-repo pinned corpus, repo-grouped CV | **Done** (see `ml/reports/EVALUATION.md`) |
 | 4 | Dependency graph + explainable risk rules (exposure, data sensitivity, retention, dependents) | **Done** (see `docs/RISK_MODEL.md`) |
 | 5 | PQC lab: RSA→ML-DSA Spring signing service on JDK 24, JWS/JWT interop, benchmarks, failing cases | **Done** (JDK 25; 44 tests; see `docs/PQC_LAB.md`) |
-| 6 | Engineering agent: sandboxed investigation, patch in isolated branch, tests, human approval, audit log | Planned |
+| 6 | Engineering agent: sandboxed investigation, patch in isolated branch, tests, human approval, audit log | **Done** (37 agent + 5 API tests; see `docs/AGENT.md`) |
 | 7 | React dashboard, CI/CD, docs | Planned |
 
 ## Phase 3 results (all computed; details in `ml/reports/EVALUATION.md`)
@@ -22,6 +22,30 @@ Target: ~30 days. One working vertical slice at a time, tests green before expan
 - Weak spots: PQC (11 examples, recall 0), legacy symmetric (recall 0.27), and rare classes pulled towards RSA.
 - Scanning the corpus exposed and fixed engine bugs: Java memory (2.66 GB → 142 MB peak on Keycloak), cross-file
   constant scope, and 6 algorithms missing from the catalog (42 sites wrongly left "unresolved").
+
+## Phase 6 results (details in `docs/AGENT.md`)
+
+- Deterministic agent: engine findings → evidence-backed plan → anchored recipes → offline sandbox tests → rescan →
+  four-eyes approval. Every step is in a hash-chained audit log with content-addressed evidence.
+- `ledger-service-java` (new buildable sample): 3 recipes applied. The SHA-1→SHA-256 change broke an archived-checksum
+  test, so the agent isolated it, dropped it and kept ML-DSA-65 + hybrid TLS. 7/7 tests pass, vulnerable findings 9 → 6.
+- The same flow runs live through Docker Compose and the API, and both audit trails agree.
+- Sandbox: no network, read-only root, no capabilities, non-root (asserted). Dependencies are baked in from trusted
+  inputs; a repository's build never gets network access.
+- Four-eyes in three places (agent, API, database CHECK). A refusal is audited in its own transaction (a test found
+  that the refusal's rollback had erased it).
+- Measured: Temurin 25.0.4.1 lacks `X25519MLKEM768` while 25.0.5.1 has it, and `jdk.tls.namedGroups` naming only an
+  unknown group crashes TLS setup. The recipe and the docs state the exact runtime.
+- Engine additions from this phase: `setProtocols` TLS versions, plus the 4th sample with ground truth
+  (P=R=1.0, 12 findings).
+
+## Known gaps (Phase 6)
+
+- Four recipes. Key transport, JWT and PKI end as plan items by design (wire formats, other parties).
+- The sandbox runs Maven and pytest with a pinned toolchain; Gradle is not supported yet.
+- The Docker socket makes the agent host-privileged (opt-in profile, documented). gVisor is supported via
+  `QG_SANDBOX_RUNTIME`; rootless Docker is not set up.
+- No LLM planner: the agent is deterministic. Adding one would need a provider decision and the same gates.
 
 ## Phase 5 results (details in `docs/PQC_LAB.md`)
 

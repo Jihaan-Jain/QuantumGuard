@@ -61,19 +61,34 @@ cd api && ./gradlew test                                  # needs Docker (Testco
 
 | Check | Result |
 |---|---|
-| Discovery engine tests (unit, integration, safety) | 120 passed |
-| API tests: unit + integration on real PostgreSQL (Testcontainers) driving the real engine | 31 passed |
+| Discovery engine tests (unit, integration, safety) | 124 passed |
+| API tests: unit + integration on real PostgreSQL (Testcontainers) driving the real engine | 36 passed |
+| Agent tests: audit chain, workspace isolation, recipes, isolation of failing recipes, HTTP service, real sandbox | 37 passed |
 | PQC lab tests (JDK 25): RFC 9964 vectors, interop, migration attacks, key store/rotation, ML-KEM, hybrid TLS, real-Tomcat limits | 73 passed |
 | Docker Compose stack: scan via API, filters, diff, path allow-list, JSON logs | verified manually |
 | `payments-gateway-java` vs ground truth (25 expected findings) | precision 1.00, recall 1.00 |
 | `kyc-service-python` vs ground truth (25 expected findings) | precision 1.00, recall 1.00 |
 | `crypto-commons-java` (shared library sample) vs ground truth (5 expected findings) | precision 1.00, recall 1.00 |
+| `ledger-service-java` (buildable sample for the agent) vs ground truth (12 expected findings) | precision 1.00, recall 1.00 |
 | CBOM validated against the official CycloneDX 1.6 JSON schema | valid (both samples, with and without test code) |
 
 **How to read these numbers:** I wrote both the sample repos and their ground truth to exercise specific
 rules and traps. A perfect score shows the rules do what they were designed to do. It says nothing about
 accuracy on unseen code. Running the engine over 52 real open-source repos (Phase 3) found and fixed real
 bugs. A head-to-head comparison against CBOMkit/Semgrep is still open.
+
+## Engineering agent (Phase 6)
+
+The agent turns findings into a tested patch and stops at a human. On `samples/ledger-service-java`:
+1. It plans: 3 changes it can make itself, and RSA key wrapping, JWT and test code left for humans, each with the reason.
+2. It runs the repository's tests in an offline sandbox (no network, read-only root, no capabilities): 7 pass.
+3. It applies the changes. A test fails: archived checksums depend on SHA-1.
+4. It tests each change alone, finds the culprit, drops it and keeps ML-DSA-65 signing plus hybrid TLS: 7 tests pass.
+5. It rescans: vulnerable findings 9 → 6, nothing new.
+6. It waits. The requester cannot approve their own patch (enforced in the agent, the API and the database).
+
+Every step lands in a hash-chained audit log with its evidence. It is deterministic: no model decides anything, so
+repository text has nothing to inject into. Full write-up: [docs/AGENT.md](docs/AGENT.md).
 
 ## PQC migration lab (Phase 5)
 
@@ -150,8 +165,9 @@ discovery/            Python discovery engine (CLI `qg`), tests, ground truth
 api/                  Spring Boot API (Java 17), Flyway migrations, Testcontainers tests
 ml/                   ML triage (CLI `qg-ml`): pinned corpus manifest, dataset, training, reports/
 pqc-lab/              RS256→ML-DSA JWT service (JDK 25), interop/attack/limit tests, JMH benchmarks
+agent/                Engineering agent (CLI `qg-agent`, FastAPI service), sandbox images in agent/sandbox/
 samples/              Fixture repos (fictional companies; payments depends on crypto-commons; the committed key/cert are throwaway test fixtures)
-docs/                 ARCHITECTURE, API, DECISIONS, PQC_LAB, RISK_MODEL, THREAT_MODEL
+docs/                 AGENT, ARCHITECTURE, API, DECISIONS, PQC_LAB, RISK_MODEL, THREAT_MODEL
 .github/workflows/    CI: engine tests + ground truth, API tests, image build
 Dockerfile, docker-compose.yml   API + engine image, Postgres; secrets from .env
 ```

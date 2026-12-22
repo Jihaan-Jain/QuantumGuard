@@ -158,7 +158,8 @@ ML-KEM-768 decapsulation is ~40× faster than RSA-3072 unwrap. The hybrid costs 
 X25519 half. Raw JMH output is in `pqc-lab/reports/jmh-kem-results.json`; the setup and caveats are the same as
 below. These are wide error bars on a laptop.
 
-**TLS.** JDK 25 offers `X25519MLKEM768` (hybrid ML-KEM key exchange) **first by default** in TLS 1.3. Real
+**TLS.** JDK 25.0.5.1 offers `X25519MLKEM768` (hybrid ML-KEM key exchange) **first by default** in TLS 1.3. 25.0.4.1
+does not have it at all (measured in Phase 6, `docs/AGENT.md`), so this depends on the JDK 25 *update* release. Real
 loopback handshakes, with groups pinned on each side, show:
 
 | Server offers | Client offers | Result |
