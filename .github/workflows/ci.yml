@@ -30,6 +30,17 @@ jobs:
           name: sample-cboms
           path: cbom-*.json
 
+  ml:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv venv .venv -p 3.12 && uv pip install -p .venv -e ../discovery -e '.[dev]'
+      - run: .venv/bin/pytest -q   # unit tests only; the corpus (2.6 GB) is not fetched in CI
+
   api:
     runs-on: ubuntu-latest
     steps:
