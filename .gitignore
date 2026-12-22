@@ -10,3 +10,4 @@ cbom*.json
 api/build/
 api/.gradle/
 pqc-lab/.gradle/
+pqc-lab/keys/

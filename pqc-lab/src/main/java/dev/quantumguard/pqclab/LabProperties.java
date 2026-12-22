@@ -19,7 +19,12 @@ public record LabProperties(@NotBlank String issuer,
                             @DefaultValue("ML_DSA_65") JwsAlgorithm postQuantumAlgorithm,
                             Instant classicalCutoff,
                             boolean requirePostQuantum,
-                            @Valid @NotNull Credentials issuerAccount) {
+                            @Valid @NotNull Credentials issuerAccount,
+                            Keys keys) {
     public record Credentials(@NotBlank String username, @NotBlank String password) {
+    }
+
+    /** Optional persistent key store; the password must be at least 12 characters when a directory is set. */
+    public record Keys(String storeDir, String storePassword) {
     }
 }
