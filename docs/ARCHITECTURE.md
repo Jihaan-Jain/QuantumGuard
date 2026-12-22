@@ -28,6 +28,14 @@
 | `cbom.py` | CycloneDX 1.6 export (algorithms, certificates, key material, libraries) |
 | `evaluate.py` | Precision/recall against ground truth located by source substring |
 
+## PQC lab (`pqc-lab/`, package `dev.quantumguard.pqclab`, JDK 25)
+
+| Package | Responsibility |
+|---|---|
+| `jose` | `JwsAlgorithm` (JCA configuration per JOSE alg), `Jws` (compact + JSON multi-signature), `Jwk` (RSA/EC/OKP/AKP), `KeyRing` |
+| `verify` | `TokenVerifier` + `VerificationPolicy`: kid pinning, all signatures must verify, PQC cutoff, claims last |
+| `web` | Token issuing/verification endpoints, a bearer-protected resource, JWKS, security |
+
 ## Enterprise API (`api/`, package `dev.quantumguard.api`)
 
 | Package | Responsibility |

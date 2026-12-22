@@ -71,3 +71,16 @@ no data of its own, so it is judged by the most demanding context among the repo
 every inherited value names its source. Edges come from package identity (what a repo publishes, from what
 another declares), recomputed from the latest scans on each request. Rejected: manually drawn dependency edges,
 which go stale. Test-scoped dependencies are excluded, because they never ship.
+
+**D-017: The lab writes its own small JOSE layer and proves it against independent implementations.** Signing
+and verifying are ~200 lines over the JDK, so every byte and every policy check is visible. Correctness comes
+from interop tests: Nimbus for the classical algorithms in both directions, and Bouncy Castle against the JDK
+for ML-DSA. Rejected: using a JOSE library for everything, because none of them supports ML-DSA yet (Nimbus
+10.5 rejects it, and a test records that). ML-DSA comes from the JDK's SUN provider (JDK 25 LTS), so the
+signing path uses no third-party crypto.
+
+**D-018: Hybrid = JWS JSON multi-signature, and migration safety lives in the verifier.** One payload carries
+both RS256 and ML-DSA signatures (RFC 7515 §7.2.1), which is standard today. Composite signatures are still a
+draft. Every signature must verify, keys are pinned to one algorithm, and after a configurable cutoff a token
+without a valid PQC signature is rejected. The stripping test shows why the cutoff, not the issuer, is what
+makes hybrid secure.

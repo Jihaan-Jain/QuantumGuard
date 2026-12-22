@@ -4,11 +4,11 @@ Target: ~30 days. One working vertical slice at a time, tests green before expan
 
 | # | Phase | Status |
 |---|---|---|
-| 1 | Discovery engine: Java/Python/config/keys/deps → findings + CycloneDX CBOM | **Done** (101 tests; 3 samples P=R=1.0; CBOM schema-valid) |
+| 1 | Discovery engine: Java/Python/config/keys/deps → findings + CycloneDX CBOM | **Done** (106 tests; 3 samples P=R=1.0; CBOM schema-valid) |
 | 2 | Enterprise API (Spring Boot + PostgreSQL): store scans, findings history, auth/RBAC | **Done** (31 tests with Phase 4, on real Postgres; Docker stack verified) |
 | 3 | ML triage: algorithm suggestions for unresolved call sites, from a 52-repo pinned corpus, repo-grouped CV | **Done** (see `ml/reports/EVALUATION.md`) |
 | 4 | Dependency graph + explainable risk rules (exposure, data sensitivity, retention, dependents) | **Done** (see `docs/RISK_MODEL.md`) |
-| 5 | PQC lab: RSA→ML-DSA Spring signing service on JDK 24, JWS/JWT interop, benchmarks, failing cases | Planned |
+| 5 | PQC lab: RSA→ML-DSA Spring signing service on JDK 24, JWS/JWT interop, benchmarks, failing cases | **Done** (JDK 25; 44 tests; see `docs/PQC_LAB.md`) |
 | 6 | Engineering agent: sandboxed investigation, patch in isolated branch, tests, human approval, audit log | Planned |
 | 7 | React dashboard, CI/CD, docs | Planned |
 
@@ -22,6 +22,24 @@ Target: ~30 days. One working vertical slice at a time, tests green before expan
 - Weak spots: PQC (11 examples, recall 0), legacy symmetric (recall 0.27), and rare classes pulled towards RSA.
 - Scanning the corpus exposed and fixed engine bugs: Java memory (2.66 GB → 142 MB peak on Keycloak), cross-file
   constant scope, and 6 algorithms missing from the catalog (42 sites wrongly left "unresolved").
+
+## Phase 5 results (details in `docs/PQC_LAB.md`)
+
+- RS256 → ML-DSA-65 JWT service with CLASSIC / HYBRID (JWS JSON, RFC 7515 §7.2.1) / PQC modes and AKP JWKS.
+- Interop: Nimbus ↔ our JOSE for RS256/PS256/ES256/EdDSA, and Bouncy Castle ↔ JDK ML-DSA in both directions.
+  Nimbus 10.5 rejects ML-DSA tokens and AKP keys.
+- Measured: an ML-DSA-65 JWT is 4,666 chars against 591 for RS256. Under Tomcat's 8 KB default, room for claims
+  drops from 5,588 to 2,527 bytes (1,209 for ML-DSA-87), and a 3 KB claim set gets HTTP 400.
+- JMH: ML-DSA-65 signs faster than RSA-2048 (568 vs 808 µs) but verifies ~5× slower (144 vs 29 µs).
+- Hybrid lesson, tested: stripping the PQC signature is caught only once verifiers require PQC (cutoff date).
+- Dogfooding fixed an engine bug: the `ML_DSA_65` spelling lost its parameter set.
+
+## Known gaps (Phase 5)
+
+- In-memory keys (no KMS/HSM). ML-DSA JOSE names are from an IETF draft.
+- Benchmarks come from one laptop and one provider. Treat them as relative.
+- The engine leaves enum-dispatched algorithms (`getInstance(field)`) unresolved.
+- ML-KEM / hybrid TLS key exchange is not in the lab.
 
 ## Phase 4 results
 

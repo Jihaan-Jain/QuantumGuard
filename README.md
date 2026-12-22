@@ -61,8 +61,9 @@ cd api && ./gradlew test                                  # needs Docker (Testco
 
 | Check | Result |
 |---|---|
-| Discovery engine tests (unit, integration, safety) | 101 passed |
+| Discovery engine tests (unit, integration, safety) | 106 passed |
 | API tests: unit + integration on real PostgreSQL (Testcontainers) driving the real engine | 31 passed |
+| PQC lab tests (JDK 25): interop with Nimbus and Bouncy Castle, migration attacks, real-Tomcat limits | 44 passed |
 | Docker Compose stack: scan via API, filters, diff, path allow-list, JSON logs | verified manually |
 | `payments-gateway-java` vs ground truth (25 expected findings) | precision 1.00, recall 1.00 |
 | `kyc-service-python` vs ground truth (25 expected findings) | precision 1.00, recall 1.00 |
@@ -73,6 +74,22 @@ cd api && ./gradlew test                                  # needs Docker (Testco
 rules and traps. A perfect score shows the rules do what they were designed to do. It says nothing about
 accuracy on unseen code. Running the engine over 52 real open-source repos (Phase 3) found and fixed real
 bugs. A head-to-head comparison against CBOMkit/Semgrep is still open.
+
+## PQC migration lab (Phase 5)
+
+An RS256 JWT service migrated to ML-DSA (FIPS 204, built into JDK 24+), built to find out what breaks. All
+numbers are measured:
+
+| | RS256 | ML-DSA-65 |
+|---|---|---|
+| Compact JWT | 591 chars | 4,666 chars |
+| Room for claims under Tomcat's 8 KB default header limit | 5,588 bytes | 2,527 bytes |
+| Sign / verify (JMH, one laptop) | 808 / 29 µs | 568 / 144 µs |
+| Verifiable by Nimbus JOSE 10.5 | yes | no (`Unsupported JWS algorithm`) |
+
+The JDK and Bouncy Castle verify each other's ML-DSA signatures, so the cryptography is ready. Sizes, library
+support, cookie and header limits, and verifier policy are what break. Hybrid tokens add protection only once
+verifiers *require* the PQC signature. Full write-up: [docs/PQC_LAB.md](docs/PQC_LAB.md).
 
 ## Dependency graph and risk (Phase 4)
 
@@ -130,8 +147,9 @@ qg scan REPO --format json -o r.json && .venv/bin/qg-ml suggest r.json --repo RE
 discovery/            Python discovery engine (CLI `qg`), tests, ground truth
 api/                  Spring Boot API (Java 17), Flyway migrations, Testcontainers tests
 ml/                   ML triage (CLI `qg-ml`): pinned corpus manifest, dataset, training, reports/
+pqc-lab/              RS256→ML-DSA JWT service (JDK 25), interop/attack/limit tests, JMH benchmarks
 samples/              Fixture repos (fictional companies; payments depends on crypto-commons; the committed key/cert are throwaway test fixtures)
-docs/                 ARCHITECTURE, API, DECISIONS, RISK_MODEL, THREAT_MODEL
+docs/                 ARCHITECTURE, API, DECISIONS, PQC_LAB, RISK_MODEL, THREAT_MODEL
 .github/workflows/    CI: engine tests + ground truth, API tests, image build
 Dockerfile, docker-compose.yml   API + engine image, Postgres; secrets from .env
 ```
