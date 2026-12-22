@@ -1,0 +1,1180 @@
+[
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.keygen",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "RS256"
+        },
+        "primaryMetric" : {
+            "score" : 68334.19876385746,
+            "scoreError" : 33229.38458746185,
+            "scoreConfidence" : [
+                35104.814176395616,
+                101563.5833513193
+            ],
+            "scorePercentiles" : {
+                "0.0" : 60825.06611764706,
+                "50.0" : 66822.321,
+                "90.0" : 82906.26215384615,
+                "95.0" : 82906.26215384615,
+                "99.0" : 82906.26215384615,
+                "99.9" : 82906.26215384615,
+                "99.99" : 82906.26215384615,
+                "99.999" : 82906.26215384615,
+                "99.9999" : 82906.26215384615,
+                "100.0" : 82906.26215384615
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    82906.26215384615,
+                    60825.06611764706,
+                    66822.321,
+                    63165.699235294116,
+                    67951.6453125
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.keygen",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "PS256"
+        },
+        "primaryMetric" : {
+            "score" : 69495.2749175,
+            "scoreError" : 41249.213006447906,
+            "scoreConfidence" : [
+                28246.0619110521,
+                110744.48792394792
+            ],
+            "scorePercentiles" : {
+                "0.0" : 58851.05877777778,
+                "50.0" : 70001.52506666667,
+                "90.0" : 85825.57366666666,
+                "95.0" : 85825.57366666666,
+                "99.0" : 85825.57366666666,
+                "99.9" : 85825.57366666666,
+                "99.99" : 85825.57366666666,
+                "99.999" : 85825.57366666666,
+                "99.9999" : 85825.57366666666,
+                "100.0" : 85825.57366666666
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    70001.52506666667,
+                    71858.3126875,
+                    58851.05877777778,
+                    85825.57366666666,
+                    60939.90438888889
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.keygen",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "ES256"
+        },
+        "primaryMetric" : {
+            "score" : 120.2270908842418,
+            "scoreError" : 13.189403394341376,
+            "scoreConfidence" : [
+                107.03768748990043,
+                133.41649427858317
+            ],
+            "scorePercentiles" : {
+                "0.0" : 117.10007492390541,
+                "50.0" : 119.44532015763076,
+                "90.0" : 125.30301578551742,
+                "95.0" : 125.30301578551742,
+                "99.0" : 125.30301578551742,
+                "99.9" : 125.30301578551742,
+                "99.99" : 125.30301578551742,
+                "99.999" : 125.30301578551742,
+                "99.9999" : 125.30301578551742,
+                "100.0" : 125.30301578551742
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    125.30301578551742,
+                    117.3969987089202,
+                    119.44532015763076,
+                    117.10007492390541,
+                    121.8900448452352
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.keygen",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "EDDSA"
+        },
+        "primaryMetric" : {
+            "score" : 255.67325949135952,
+            "scoreError" : 6.1234973275889475,
+            "scoreConfidence" : [
+                249.54976216377057,
+                261.79675681894844
+            ],
+            "scorePercentiles" : {
+                "0.0" : 254.44651525940998,
+                "50.0" : 254.65605346232178,
+                "90.0" : 258.0645165118679,
+                "95.0" : 258.0645165118679,
+                "99.0" : 258.0645165118679,
+                "99.9" : 258.0645165118679,
+                "99.99" : 258.0645165118679,
+                "99.999" : 258.0645165118679,
+                "99.9999" : 258.0645165118679,
+                "100.0" : 258.0645165118679
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    254.65605346232178,
+                    254.63860488798372,
+                    254.44651525940998,
+                    256.5606073352142,
+                    258.0645165118679
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.keygen",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "ML_DSA_44"
+        },
+        "primaryMetric" : {
+            "score" : 90.41012074728567,
+            "scoreError" : 2.3095292898471085,
+            "scoreConfidence" : [
+                88.10059145743857,
+                92.71965003713278
+            ],
+            "scorePercentiles" : {
+                "0.0" : 90.0342802880288,
+                "50.0" : 90.15369776455742,
+                "90.0" : 91.45585104242868,
+                "95.0" : 91.45585104242868,
+                "99.0" : 91.45585104242868,
+                "99.9" : 91.45585104242868,
+                "99.99" : 91.45585104242868,
+                "99.999" : 91.45585104242868,
+                "99.9999" : 91.45585104242868,
+                "100.0" : 91.45585104242868
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    91.45585104242868,
+                    90.15369776455742,
+                    90.04076235484742,
+                    90.0342802880288,
+                    90.36601228656609
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.keygen",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "ML_DSA_65"
+        },
+        "primaryMetric" : {
+            "score" : 164.56017847865223,
+            "scoreError" : 1.57940188301913,
+            "scoreConfidence" : [
+                162.9807765956331,
+                166.13958036167136
+            ],
+            "scorePercentiles" : {
+                "0.0" : 163.98439295081968,
+                "50.0" : 164.7722334431631,
+                "90.0" : 164.95789642091373,
+                "95.0" : 164.95789642091373,
+                "99.0" : 164.95789642091373,
+                "99.9" : 164.95789642091373,
+                "99.99" : 164.95789642091373,
+                "99.999" : 164.95789642091373,
+                "99.9999" : 164.95789642091373,
+                "100.0" : 164.95789642091373
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    164.8055681331356,
+                    163.98439295081968,
+                    164.2808014452291,
+                    164.95789642091373,
+                    164.7722334431631
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.keygen",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "ML_DSA_87"
+        },
+        "primaryMetric" : {
+            "score" : 235.4962763426065,
+            "scoreError" : 1.4578224406302787,
+            "scoreConfidence" : [
+                234.03845390197623,
+                236.9540987832368
+            ],
+            "scorePercentiles" : {
+                "0.0" : 235.2017084411004,
+                "50.0" : 235.42748882089904,
+                "90.0" : 236.13171860245515,
+                "95.0" : 236.13171860245515,
+                "99.0" : 236.13171860245515,
+                "99.9" : 236.13171860245515,
+                "99.99" : 236.13171860245515,
+                "99.999" : 236.13171860245515,
+                "99.9999" : 236.13171860245515,
+                "100.0" : 236.13171860245515
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    235.2017084411004,
+                    235.21701504820126,
+                    235.50345080037664,
+                    235.42748882089904,
+                    236.13171860245515
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.sign",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "RS256"
+        },
+        "primaryMetric" : {
+            "score" : 807.8546047232591,
+            "scoreError" : 35.658433161536685,
+            "scoreConfidence" : [
+                772.1961715617224,
+                843.5130378847957
+            ],
+            "scorePercentiles" : {
+                "0.0" : 802.0488773055333,
+                "50.0" : 802.8939101123595,
+                "90.0" : 823.8381695473252,
+                "95.0" : 823.8381695473252,
+                "99.0" : 823.8381695473252,
+                "99.9" : 823.8381695473252,
+                "99.99" : 823.8381695473252,
+                "99.999" : 823.8381695473252,
+                "99.9999" : 823.8381695473252,
+                "100.0" : 823.8381695473252
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    808.0406793214863,
+                    823.8381695473252,
+                    802.4513873295911,
+                    802.0488773055333,
+                    802.8939101123595
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.sign",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "PS256"
+        },
+        "primaryMetric" : {
+            "score" : 811.1123748073985,
+            "scoreError" : 23.54859679542553,
+            "scoreConfidence" : [
+                787.563778011973,
+                834.660971602824
+            ],
+            "scorePercentiles" : {
+                "0.0" : 806.3280314262691,
+                "50.0" : 808.4226421647819,
+                "90.0" : 821.5895426929393,
+                "95.0" : 821.5895426929393,
+                "99.0" : 821.5895426929393,
+                "99.9" : 821.5895426929393,
+                "99.99" : 821.5895426929393,
+                "99.999" : 821.5895426929393,
+                "99.9999" : 821.5895426929393,
+                "100.0" : 821.5895426929393
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    811.222074554295,
+                    808.4226421647819,
+                    806.3280314262691,
+                    821.5895426929393,
+                    807.9995831987076
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.sign",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "ES256"
+        },
+        "primaryMetric" : {
+            "score" : 145.45625184042018,
+            "scoreError" : 8.82487758785463,
+            "scoreConfidence" : [
+                136.63137425256554,
+                154.28112942827482
+            ],
+            "scorePercentiles" : {
+                "0.0" : 142.6580312321734,
+                "50.0" : 147.00568400940622,
+                "90.0" : 147.2875037549698,
+                "95.0" : 147.2875037549698,
+                "99.0" : 147.2875037549698,
+                "99.9" : 147.2875037549698,
+                "99.99" : 147.2875037549698,
+                "99.999" : 147.2875037549698,
+                "99.9999" : 147.2875037549698,
+                "100.0" : 147.2875037549698
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    147.00568400940622,
+                    147.06966715671862,
+                    147.2875037549698,
+                    143.2603730488329,
+                    142.6580312321734
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.sign",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "EDDSA"
+        },
+        "primaryMetric" : {
+            "score" : 524.0351160564321,
+            "scoreError" : 5.914202611713665,
+            "scoreConfidence" : [
+                518.1209134447184,
+                529.9493186681458
+            ],
+            "scorePercentiles" : {
+                "0.0" : 523.0034009409304,
+                "50.0" : 523.4492396650968,
+                "90.0" : 526.7040231700895,
+                "95.0" : 526.7040231700895,
+                "99.0" : 526.7040231700895,
+                "99.9" : 526.7040231700895,
+                "99.99" : 526.7040231700895,
+                "99.999" : 526.7040231700895,
+                "99.9999" : 526.7040231700895,
+                "100.0" : 526.7040231700895
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    523.9293190151913,
+                    526.7040231700895,
+                    523.4492396650968,
+                    523.089597490852,
+                    523.0034009409304
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.sign",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "ML_DSA_44"
+        },
+        "primaryMetric" : {
+            "score" : 343.0671475587328,
+            "scoreError" : 36.038842365286506,
+            "scoreConfidence" : [
+                307.02830519344633,
+                379.1059899240193
+            ],
+            "scorePercentiles" : {
+                "0.0" : 333.95188751668894,
+                "50.0" : 341.9449098052614,
+                "90.0" : 356.7357186162625,
+                "95.0" : 356.7357186162625,
+                "99.0" : 356.7357186162625,
+                "99.9" : 356.7357186162625,
+                "99.99" : 356.7357186162625,
+                "99.999" : 356.7357186162625,
+                "99.9999" : 356.7357186162625,
+                "100.0" : 356.7357186162625
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    356.7357186162625,
+                    333.95188751668894,
+                    347.40607708333334,
+                    341.9449098052614,
+                    335.297144772118
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.sign",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "ML_DSA_65"
+        },
+        "primaryMetric" : {
+            "score" : 567.7362591222825,
+            "scoreError" : 76.2525670463732,
+            "scoreConfidence" : [
+                491.4836920759093,
+                643.9888261686557
+            ],
+            "scorePercentiles" : {
+                "0.0" : 548.7814448710916,
+                "50.0" : 556.9101726057906,
+                "90.0" : 593.7962308605341,
+                "95.0" : 593.7962308605341,
+                "99.0" : 593.7962308605341,
+                "99.9" : 593.7962308605341,
+                "99.99" : 593.7962308605341,
+                "99.999" : 593.7962308605341,
+                "99.9999" : 593.7962308605341,
+                "100.0" : 593.7962308605341
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    593.7962308605341,
+                    583.8450560420315,
+                    555.3483912319645,
+                    548.7814448710916,
+                    556.9101726057906
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.sign",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "ML_DSA_87"
+        },
+        "primaryMetric" : {
+            "score" : 693.4823386129449,
+            "scoreError" : 39.27731673179031,
+            "scoreConfidence" : [
+                654.2050218811546,
+                732.7596553447352
+            ],
+            "scorePercentiles" : {
+                "0.0" : 679.6458376358696,
+                "50.0" : 691.6374937759336,
+                "90.0" : 705.5982722143865,
+                "95.0" : 705.5982722143865,
+                "99.0" : 705.5982722143865,
+                "99.9" : 705.5982722143865,
+                "99.99" : 705.5982722143865,
+                "99.999" : 705.5982722143865,
+                "99.9999" : 705.5982722143865,
+                "100.0" : 705.5982722143865
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    689.4267348484849,
+                    701.1033545900491,
+                    691.6374937759336,
+                    679.6458376358696,
+                    705.5982722143865
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.verify",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "RS256"
+        },
+        "primaryMetric" : {
+            "score" : 29.369867498335473,
+            "scoreError" : 3.0277557044211263,
+            "scoreConfidence" : [
+                26.34211179391435,
+                32.3976232027566
+            ],
+            "scorePercentiles" : {
+                "0.0" : 28.784685641925922,
+                "50.0" : 29.092195619928454,
+                "90.0" : 30.701663658963263,
+                "95.0" : 30.701663658963263,
+                "99.0" : 30.701663658963263,
+                "99.9" : 30.701663658963263,
+                "99.99" : 30.701663658963263,
+                "99.999" : 30.701663658963263,
+                "99.9999" : 30.701663658963263,
+                "100.0" : 30.701663658963263
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    29.092195619928454,
+                    30.701663658963263,
+                    29.42684747757023,
+                    28.784685641925922,
+                    28.8439450932895
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.verify",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "PS256"
+        },
+        "primaryMetric" : {
+            "score" : 29.888629306619105,
+            "scoreError" : 2.7796311491115038,
+            "scoreConfidence" : [
+                27.1089981575076,
+                32.66826045573061
+            ],
+            "scorePercentiles" : {
+                "0.0" : 29.293319069794688,
+                "50.0" : 29.756873557062953,
+                "90.0" : 31.084504040278468,
+                "95.0" : 31.084504040278468,
+                "99.0" : 31.084504040278468,
+                "99.9" : 31.084504040278468,
+                "99.99" : 31.084504040278468,
+                "99.999" : 31.084504040278468,
+                "99.9999" : 31.084504040278468,
+                "100.0" : 31.084504040278468
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    29.36047813197135,
+                    29.756873557062953,
+                    31.084504040278468,
+                    29.947971733988084,
+                    29.293319069794688
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.verify",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "ES256"
+        },
+        "primaryMetric" : {
+            "score" : 493.87249899156905,
+            "scoreError" : 14.339207733559043,
+            "scoreConfidence" : [
+                479.53329125801,
+                508.21170672512807
+            ],
+            "scorePercentiles" : {
+                "0.0" : 488.8635031753786,
+                "50.0" : 493.2228308678501,
+                "90.0" : 498.1512270916335,
+                "95.0" : 498.1512270916335,
+                "99.0" : 498.1512270916335,
+                "99.9" : 498.1512270916335,
+                "99.99" : 498.1512270916335,
+                "99.999" : 498.1512270916335,
+                "99.9999" : 498.1512270916335,
+                "100.0" : 498.1512270916335
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    493.2228308678501,
+                    488.8635031753786,
+                    496.8750849056604,
+                    498.1512270916335,
+                    492.2498489173228
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.verify",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "EDDSA"
+        },
+        "primaryMetric" : {
+            "score" : 525.8171826862415,
+            "scoreError" : 48.99216334440358,
+            "scoreConfidence" : [
+                476.8250193418379,
+                574.8093460306451
+            ],
+            "scorePercentiles" : {
+                "0.0" : 514.2135960945529,
+                "50.0" : 520.6052903225807,
+                "90.0" : 544.5860898203592,
+                "95.0" : 544.5860898203592,
+                "99.0" : 544.5860898203592,
+                "99.9" : 544.5860898203592,
+                "99.99" : 544.5860898203592,
+                "99.999" : 544.5860898203592,
+                "99.9999" : 544.5860898203592,
+                "100.0" : 544.5860898203592
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    544.5860898203592,
+                    532.9498204581779,
+                    514.2135960945529,
+                    516.7311167355372,
+                    520.6052903225807
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.verify",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "ML_DSA_44"
+        },
+        "primaryMetric" : {
+            "score" : 88.33137198450076,
+            "scoreError" : 1.610987339048629,
+            "scoreConfidence" : [
+                86.72038464545213,
+                89.9423593235494
+            ],
+            "scorePercentiles" : {
+                "0.0" : 87.75720917785382,
+                "50.0" : 88.33981770005299,
+                "90.0" : 88.73185842278009,
+                "95.0" : 88.73185842278009,
+                "99.0" : 88.73185842278009,
+                "99.9" : 88.73185842278009,
+                "99.99" : 88.73185842278009,
+                "99.999" : 88.73185842278009,
+                "99.9999" : 88.73185842278009,
+                "100.0" : 88.73185842278009
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    88.73185842278009,
+                    88.10065530303031,
+                    87.75720917785382,
+                    88.33981770005299,
+                    88.72731931878658
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.verify",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "ML_DSA_65"
+        },
+        "primaryMetric" : {
+            "score" : 144.0887706641592,
+            "scoreError" : 3.1259472647630866,
+            "scoreConfidence" : [
+                140.96282339939611,
+                147.21471792892228
+            ],
+            "scorePercentiles" : {
+                "0.0" : 143.11040062956073,
+                "50.0" : 144.23234976931948,
+                "90.0" : 145.19403527362462,
+                "95.0" : 145.19403527362462,
+                "99.0" : 145.19403527362462,
+                "99.9" : 145.19403527362462,
+                "99.99" : 145.19403527362462,
+                "99.999" : 145.19403527362462,
+                "99.9999" : 145.19403527362462,
+                "100.0" : 145.19403527362462
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    143.11040062956073,
+                    143.50628837876613,
+                    144.23234976931948,
+                    144.40077926952506,
+                    145.19403527362462
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.36",
+        "benchmark" : "dev.quantumguard.pqclab.bench.SignatureBenchmark.verify",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/home/jihaan/.gradle/jdks/eclipse_adoptium-25-amd64-linux.2/bin/java",
+        "jvmArgs" : [
+            "-Xms1g",
+            "-Xmx1g"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 3,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 5,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "alg" : "ML_DSA_87"
+        },
+        "primaryMetric" : {
+            "score" : 234.3317232044564,
+            "scoreError" : 9.834837881171184,
+            "scoreConfidence" : [
+                224.49688532328523,
+                244.1665610856276
+            ],
+            "scorePercentiles" : {
+                "0.0" : 232.63291815856778,
+                "50.0" : 233.3706067179846,
+                "90.0" : 238.74116730310263,
+                "95.0" : 238.74116730310263,
+                "99.0" : 238.74116730310263,
+                "99.9" : 238.74116730310263,
+                "99.99" : 238.74116730310263,
+                "99.999" : 238.74116730310263,
+                "99.9999" : 238.74116730310263,
+                "100.0" : 238.74116730310263
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    232.64766441860465,
+                    233.3706067179846,
+                    234.26625942402248,
+                    232.63291815856778,
+                    238.74116730310263
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    }
+]
+
+

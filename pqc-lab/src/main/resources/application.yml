@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: quantumguard-pqc-lab
+server:
+  port: ${LAB_PORT:8091}
+  # left at Spring Boot's default (8KB) on purpose: the lab measures what post-quantum tokens do to it
+lab:
+  issuer: ${LAB_ISSUER:https://pqc-lab.local}
+  token-ttl: 15m
+  classical-algorithm: RS256
+  post-quantum-algorithm: ML_DSA_65
+  classical-cutoff: ${LAB_CLASSICAL_CUTOFF:}
+  require-post-quantum: ${LAB_REQUIRE_PQ:false}
+  issuer-account:
+    username: ${LAB_ISSUER_USER:}
+    password: ${LAB_ISSUER_PASSWORD:}
