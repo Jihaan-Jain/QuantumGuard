@@ -4,13 +4,31 @@ Target: ~30 days. One working vertical slice at a time, tests green before expan
 
 | # | Phase | Status |
 |---|---|---|
-| 1 | Discovery engine: Java/Python/config/keys/deps → findings + CycloneDX CBOM | **Done** (86 tests; both samples P=R=1.0; CBOM schema-valid) |
-| 2 | Enterprise API (Spring Boot + PostgreSQL): store scans, findings history, auth/RBAC | **Done** (16 tests on real Postgres; Docker stack verified) |
-| 3 | ML triage: labelled real-repo dataset, TF-IDF+LogReg vs rules baseline, repo-grouped splits | Next |
+| 1 | Discovery engine: Java/Python/config/keys/deps → findings + CycloneDX CBOM | **Done** (94 tests; both samples P=R=1.0; CBOM schema-valid) |
+| 2 | Enterprise API (Spring Boot + PostgreSQL): store scans, findings history, auth/RBAC | **Done** (18 tests on real Postgres; Docker stack verified) |
+| 3 | ML triage: algorithm suggestions for unresolved call sites, from a 52-repo pinned corpus, repo-grouped CV | **Done** (see `ml/reports/EVALUATION.md`) |
 | 4 | Dependency graph + explainable risk rules (exposure, data sensitivity, retention, dependents) | Planned |
 | 5 | PQC lab: RSA→ML-DSA Spring signing service on JDK 24, JWS/JWT interop, benchmarks, failing cases | Planned |
 | 6 | Engineering agent: sandboxed investigation, patch in isolated branch, tests, human approval, audit log | Planned |
 | 7 | React dashboard, CI/CD, docs | Planned |
+
+## Phase 3 results (all computed; details in `ml/reports/EVALUATION.md`)
+
+- Data: 1,210 labelled call sites from 39 of 52 pinned open-source repos, plus 527 real unresolved sites.
+- Repo-grouped 5-fold CV: **82.2% accuracy, macro-F1 0.668**, against an API-prior baseline of 73.1% / 0.425.
+  At confidence ≥ 0.8: 43% coverage, 96.4% accuracy.
+- I traced 40 sampled real unresolved sites in the source. 15 have no single answer (dispatchers). On the other
+  25 the model is right on 19 (76%), and on 16 of the 19 (84%) it gives at ≥ 0.8. It is weaker than CV, as expected.
+- Weak spots: PQC (11 examples, recall 0), legacy symmetric (recall 0.27), and rare classes pulled towards RSA.
+- Scanning the corpus exposed and fixed engine bugs: Java memory (2.66 GB → 142 MB peak on Keycloak), cross-file
+  constant scope, and 6 algorithms missing from the catalog (42 sites wrongly left "unresolved").
+
+## Known gaps (Phase 3)
+
+- No comparison yet against CBOMkit/Semgrep on the corpus (the README's Phase 1 note promised one). Still open.
+- The model is not shipped in the Docker image: `qg.scan.ml-command` is optional and off by default.
+- Dispatchers (38% of the traced sample) need interprocedural analysis (callers/config), not a single label.
+- 28 corpus files fail to parse, all Python 2 or template files. Reported as engine errors, never crashes.
 
 ## Environment notes
 - Local JDK is 17. Phase 5 needs JDK 24+ for ML-DSA / ML-KEM (`eclipse-temurin:24` Docker image).

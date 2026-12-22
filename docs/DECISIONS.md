@@ -45,3 +45,17 @@ field by field, and a single bad finding rejects the whole report.
 
 **D-012: Overload is refused, not buffered.** The scan executor has a bounded pool and queue, and a full queue
 returns 503. On startup, scans left QUEUED/RUNNING are failed explicitly so nothing is left stuck.
+
+**D-013: ML predicts a masked algorithm from real code, not synthetic risk labels.** Training labels come from
+call sites the rules resolved in real repos, with the algorithm text masked so the model learns from
+context. The target is the case rules can't handle (algorithm passed in from elsewhere). Rejected:
+synthetic "risk score" labels, which would teach the model my own rules back. The cost is that labelled
+sites are easier than unresolved ones, so I also trace a sample of real unresolved sites and report that
+accuracy next to the CV figure.
+
+**D-014: Simple model, chosen for honesty over a decimal point.** Grouped CV compared logistic regression,
+bigrams, unweighted classes, calibrated linear SVM and complement NB. All landed within macro-F1 0.61–0.65,
+inside fold-to-fold noise (sd 0.03–0.08), so I kept the simplest. One change did matter and has a clear
+reason: predictions are limited to groups seen with the same API in the training fold (a `Mac` is never a
+plain hash), taking macro-F1 from 0.643 to 0.668. BLAS is pinned to one thread: on this small sparse problem
+threading made training ~35× slower.

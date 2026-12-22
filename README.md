@@ -61,8 +61,8 @@ cd api && ./gradlew test                                  # needs Docker (Testco
 
 | Check | Result |
 |---|---|
-| Discovery engine tests (unit, integration, safety) | 86 passed |
-| API tests: unit + integration on real PostgreSQL (Testcontainers) driving the real engine | 16 passed |
+| Discovery engine tests (unit, integration, safety) | 94 passed |
+| API tests: unit + integration on real PostgreSQL (Testcontainers) driving the real engine | 18 passed |
 | Docker Compose stack: scan via API, filters, diff, path allow-list, JSON logs | verified manually |
 | `payments-gateway-java` vs ground truth (25 expected findings) | precision 1.00, recall 1.00 |
 | `kyc-service-python` vs ground truth (25 expected findings) | precision 1.00, recall 1.00 |
@@ -70,14 +70,42 @@ cd api && ./gradlew test                                  # needs Docker (Testco
 
 **How to read these numbers:** I wrote both the sample repos and their ground truth to exercise specific
 rules and traps. A perfect score shows the rules do what they were designed to do. It says nothing about
-accuracy on unseen code. Measuring that on real open-source repos, against a CBOMkit/Semgrep baseline,
-is Phase 3.
+accuracy on unseen code. Running the engine over 52 real open-source repos (Phase 3) found and fixed real
+bugs. A head-to-head comparison against CBOMkit/Semgrep is still open.
+
+## ML triage (Phase 3)
+
+Rules can't resolve a call like `Cipher.getInstance(alg)` when `alg` arrives from a caller or from config.
+The ML step suggests the likely algorithm group for those sites. It is **advisory only**: it adds an
+`ml_suggestion` and never changes quantum status, resolution or confidence (D-003, D-013).
+
+- Labels come from real code: call sites in 52 pinned open-source repos where the rules *did* resolve the
+  algorithm. The algorithm text is masked out of the features, so the model must infer it from the surrounding
+  code, the way it has to on unresolved sites.
+- Evaluation is grouped by repository, so the model never sees test-repo code while training.
+
+| | Accuracy | Macro-F1 |
+|---|---|---|
+| Baseline: most common group for the API | 73.1% | 0.425 |
+| TF-IDF + logistic regression, API-constrained | **82.2%** | **0.668** |
+| Same model at confidence ≥ 0.8 (43% coverage) | 96.4% | |
+| Real unresolved sites, traced by hand (25 single-answer sites) | 76% | |
+
+The last row matters most. Unresolved code is harder than the labelled data, and 15 of 40 sampled sites have
+no single answer at all. Full report with per-class results, ablations and errors: `ml/reports/EVALUATION.md`.
+
+```bash
+cd ml && uv venv && uv pip install -e ../discovery -e '.[dev]'
+.venv/bin/qg-ml fetch && .venv/bin/qg-ml build && .venv/bin/qg-ml train   # ~2.6 GB clones, ~3 min build, ~1 min train
+qg scan REPO --format json -o r.json && .venv/bin/qg-ml suggest r.json --repo REPO
+```
 
 ## Layout
 
 ```
 discovery/            Python discovery engine (CLI `qg`), tests, ground truth
 api/                  Spring Boot API (Java 17), Flyway migrations, Testcontainers tests
+ml/                   ML triage (CLI `qg-ml`): pinned corpus manifest, dataset, training, reports/
 samples/              Fixture repos (fictional companies; the committed key/cert are throwaway test fixtures)
 docs/                 ARCHITECTURE, DECISIONS, THREAT_MODEL
 .github/workflows/    CI: engine tests + ground truth, API tests, image build
