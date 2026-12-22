@@ -29,3 +29,19 @@ tests, so results can be compared with other tools such as IBM CBOMkit.
 **D-008: Don't guess library defaults.** If a key size isn't in the code (e.g. no `initialize()`), it's left
 empty rather than filled with a JDK or provider default. The one exception is the documented PyJWT/python-jose
 `encode()` default of HS256, which is recorded with a note.
+
+**D-009: The API runs the engine as a subprocess, not as a separate service.** The call uses an argument list
+(no shell), a scrubbed environment (DB credentials never reach the child), a hard timeout that kills the whole
+process tree, and a private temp directory. A network engine service only becomes worth it when scans need their
+own scaling.
+
+**D-010: Triage is keyed by (repository, finding fingerprint), not by scan.** An analyst's decision carries into
+every later scan, so the same false positive isn't reviewed twice. Optimistic locking (`version`) stops two
+analysts from silently overwriting each other.
+
+**D-011: Accept CI uploads, but treat them as untrusted.** Pipelines can push `qg` reports (the deployment
+model for customers who won't give a platform access to their source). Uploads are size-capped and validated
+field by field, and a single bad finding rejects the whole report.
+
+**D-012: Overload is refused, not buffered.** The scan executor has a bounded pool and queue, and a full queue
+returns 503. On startup, scans left QUEUED/RUNNING are failed explicitly so nothing is left stuck.

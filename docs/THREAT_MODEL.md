@@ -14,6 +14,9 @@ All repository content (code, configs, build files, docs, commit messages) is **
 | Malformed certificates/keys | Parsed by pyca/cryptography (Rust parsers). Failures become `UNRESOLVED` findings, not crashes. **Done** |
 | Leaking secrets found in the repo | Private key bytes are never copied into findings (`[REDACTED]`). Secret-named config keys are never inspected. Keystores are never opened. **Done (tested)** |
 | Prompt injection via repo content (Phase 6 agent) | Repo text is passed to the agent only as quoted data. Tools are allow-listed. Every patch goes to an isolated branch and needs human approval. Actions are logged. **Planned** |
-| Unauthorised changes / production access | The agent never pushes to protected branches and has no production credentials. RBAC on the API. **Planned** |
-| Credential leakage from the platform | Secrets from env/secret store only, never logged. Structured logs scrubbed. **Planned (Phase 2)** |
+| Scanning arbitrary server paths via the API | Repository paths must be inside configured roots. They're canonicalised with `toRealPath` (defeats `..` and symlinks) and re-checked before every scan. **Done (tested)** |
+| Engine subprocess abuse / leakage | Argument list, no shell. The environment is scrubbed (DB password never passed). Hard timeout kills the process tree. The container runs as non-root and mounts repos read-only. **Done (tested)** |
+| Malicious or oversized CI uploads | Upload role is limited to uploads. Content-Length cap. Field-level validation with bounded string lengths, and the whole report is rejected on any error. **Done (tested)** |
+| Unauthorised changes / production access | RBAC on every endpoint (deny by default). An audit event is written in the same transaction as each change. The agent (Phase 6) will never push to protected branches. **API done (tested), agent planned** |
+| Credential leakage from the platform | No secrets committed (`.env` ignored, compose fails without them). Passwords are bcrypt-hashed in memory. Error responses never include internal exception text. **Done**. Secret-store integration: planned |
 | Wrong results driving wrong decisions | Explicit resolution/confidence. ML can't set quantum status (D-003). Ground-truth evaluation in CI. **Done / ongoing** |

@@ -8,7 +8,7 @@
             │   limits)       config / keymaterial / dependencies     │
             └─────────────────────────────────────────────────────────┘
                                        │
-          Phase 2: Spring Boot API + PostgreSQL (scans, findings, triage state, RBAC)
+          Phase 2: Spring Boot API + PostgreSQL ──► runs `qg` as a subprocess  (see below)
           Phase 3: ML service (FastAPI) classifies UNRESOLVED / ambiguous findings
           Phase 4: dependency graph + deterministic risk rules
           Phase 5: PQC lab (JDK 24 ML-DSA / ML-KEM)   Phase 6: agent   Phase 7: React dashboard
@@ -27,3 +27,16 @@
 | `engine.py` | Orchestration, per-file error isolation, dependency ↔ import correlation, summary |
 | `cbom.py` | CycloneDX 1.6 export (algorithms, certificates, key material, libraries) |
 | `evaluate.py` | Precision/recall against ground truth located by source substring |
+
+## Enterprise API (`api/`, package `dev.quantumguard.api`)
+
+| Package | Responsibility |
+|---|---|
+| `repository` | Registered codebases + business context. `PathPolicy` confines paths to allowed roots |
+| `scan` | `ScanService` (start/upload/diff), `ScanRunner` (async worker, restart recovery), `ProcessEngineClient` (subprocess), `ScanIngestionService` (validates and stores reports in one transaction) |
+| `finding` | Filtered, paged queries (JPA Specifications). Triage keyed by fingerprint, with optimistic locking |
+| `audit` | Append-only audit trail, written in the same transaction as the change |
+| `config` | Typed settings (fail fast if missing), security/RBAC, bounded scan executor, request-id filter |
+
+Tables: `code_repository`, `scan` (summary/CBOM/errors as jsonb), `finding`, `finding_triage`, `audit_event`
+(Flyway `V1__init.sql`, Hibernate in `validate` mode).

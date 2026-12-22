@@ -6,8 +6,8 @@ QuantumGuard answers the first question of any PQC migration — *where is our q
 cryptography, and how sure are we?* — with file/line evidence. It then outputs a standard
 **CycloneDX 1.6 CBOM** that later phases (risk engine, ML triage, migration lab) build on.
 
-> Status: **Phase 1 (discovery engine) is working and tested.** Later phases are planned and not built yet;
-> see [PROJECT_STATUS.md](PROJECT_STATUS.md).
+> Status: **Phase 1 (discovery engine) and Phase 2 (enterprise API) are working and tested.** Later phases are
+> planned and not built yet; see [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
 ## What the discovery engine does today
 
@@ -44,11 +44,26 @@ uv venv .venv -p 3.12 && uv pip install -p .venv -e '.[dev]'
 .venv/bin/pytest -q
 ```
 
-## Verified results (Phase 1)
+## Enterprise API (Phase 2)
+
+Spring Boot 3.5 + PostgreSQL (Flyway). Register repositories with their business context, run scans
+asynchronously (the API runs the engine as a sandboxed subprocess) or ingest reports uploaded by CI. Then query and
+filter findings, triage them, diff scans, download the CBOM, and read the audit trail. Roles:
+VIEWER < ANALYST < ADMIN, plus an upload-only CI role. Triage decisions follow a finding's fingerprint across
+scans. Endpoints and a curl walkthrough are in [docs/API.md](docs/API.md).
+
+```bash
+cp .env.example .env && docker compose up -d --build     # http://localhost:8090
+cd api && ./gradlew test                                  # needs Docker (Testcontainers) + discovery/.venv
+```
+
+## Verified results
 
 | Check | Result |
 |---|---|
-| Unit + integration + safety tests | 85 passed |
+| Discovery engine tests (unit, integration, safety) | 86 passed |
+| API tests: unit + integration on real PostgreSQL (Testcontainers) driving the real engine | 16 passed |
+| Docker Compose stack: scan via API, filters, diff, path allow-list, JSON logs | verified manually |
 | `payments-gateway-java` vs ground truth (25 expected findings) | precision 1.00, recall 1.00 |
 | `kyc-service-python` vs ground truth (25 expected findings) | precision 1.00, recall 1.00 |
 | CBOM validated against the official CycloneDX 1.6 JSON schema | valid (both samples, with and without test code) |
@@ -62,9 +77,11 @@ is Phase 3.
 
 ```
 discovery/            Python discovery engine (CLI `qg`), tests, ground truth
+api/                  Spring Boot API (Java 17), Flyway migrations, Testcontainers tests
 samples/              Fixture repos (fictional companies; the committed key/cert are throwaway test fixtures)
 docs/                 ARCHITECTURE, DECISIONS, THREAT_MODEL
-.github/workflows/    CI: tests + dogfood CBOM
+.github/workflows/    CI: engine tests + ground truth, API tests, image build
+Dockerfile, docker-compose.yml   API + engine image, Postgres; secrets from .env
 ```
 
 ## References
