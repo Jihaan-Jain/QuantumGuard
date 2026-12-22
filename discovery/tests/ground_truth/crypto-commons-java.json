@@ -1,0 +1,43 @@
+{
+ "repository": "crypto-commons-java",
+ "expected": [
+  {
+   "path": "src/main/java/com/acme/crypto/EnvelopeEncryption.java",
+   "contains": "KeyPairGenerator.getInstance(\"RSA\")",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "RSA",
+   "quantum_status": "QUANTUM_VULNERABLE",
+   "context": "MAIN"
+  },
+  {
+   "path": "src/main/java/com/acme/crypto/EnvelopeEncryption.java",
+   "contains": "KeyGenerator.getInstance(\"AES\")",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "AES",
+   "quantum_status": "QUANTUM_RESISTANT",
+   "context": "MAIN"
+  },
+  {
+   "path": "src/main/java/com/acme/crypto/EnvelopeEncryption.java",
+   "contains": "Cipher.getInstance(\"AES/GCM/NoPadding\")",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "AES",
+   "quantum_status": "QUANTUM_RESISTANT",
+   "context": "MAIN"
+  },
+  {
+   "path": "src/main/java/com/acme/crypto/EnvelopeEncryption.java",
+   "contains": "Cipher.getInstance(WRAP_TRANSFORMATION)",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "RSA",
+   "quantum_status": "QUANTUM_VULNERABLE",
+   "context": "MAIN"
+  },
+  {
+   "path": "src/main/java/com/acme/crypto/EnvelopeEncryption.java",
+   "contains": "wrapped with the recipient's RSA key",
+   "usage_kind": "COMMENT",
+   "algorithm": "RSA"
+  }
+ ]
+}

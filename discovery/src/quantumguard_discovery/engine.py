@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
+from .inventory import build_inventory
 from .models import Finding, ScanError, SkippedFile, UsageKind
 from .repo import BINARY_KINDS, classify_context, read_text, walk
 from .scanners.config import ConfigScanner
@@ -30,6 +31,7 @@ class ScanReport:
     findings: list[Finding]
     skipped: list[SkippedFile] = field(default_factory=list)
     errors: list[ScanError] = field(default_factory=list)
+    project: dict[str, list[str]] = field(default_factory=lambda: {"components": [], "dependencies": []})
 
     def summary(self) -> dict[str, Any]:
         active = [f for f in self.findings
@@ -53,6 +55,7 @@ class ScanReport:
             "duration_ms": self.duration_ms,
             "files_scanned": self.files_scanned,
             "summary": self.summary(),
+            "project": self.project,
             "findings": [f.to_dict() for f in self.findings],
             "skipped": [s.__dict__ for s in self.skipped],
             "errors": [e.__dict__ for e in self.errors],
@@ -110,7 +113,7 @@ def scan(root: str | Path, max_bytes: int = DEFAULT_MAX_BYTES) -> ScanReport:
     return ScanReport(
         repository=root.resolve().name, scanner_version=__version__, started_at=started,
         duration_ms=int((time.monotonic() - t0) * 1000), files_scanned=scanned,
-        findings=findings, skipped=skipped, errors=errors,
+        findings=findings, skipped=skipped, errors=errors, project=build_inventory(files, texts),
     )
 
 

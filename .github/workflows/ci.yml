@@ -17,12 +17,12 @@ jobs:
       - run: .venv/bin/pytest -q
       - name: Ground-truth evaluation
         run: |
-          for s in payments-gateway-java kyc-service-python; do
+          for s in payments-gateway-java kyc-service-python crypto-commons-java; do
             .venv/bin/qg eval ../samples/$s tests/ground_truth/$s.json > /dev/null
           done
       - name: CBOM for samples
         run: |
-          for s in payments-gateway-java kyc-service-python; do
+          for s in payments-gateway-java kyc-service-python crypto-commons-java; do
             .venv/bin/qg scan ../samples/$s --format cbom -o ../cbom-$s.json
           done
       - uses: actions/upload-artifact@v4

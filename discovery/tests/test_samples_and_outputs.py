@@ -11,7 +11,7 @@ from quantumguard_discovery.cli import EXIT_POLICY_VIOLATION, main
 from quantumguard_discovery.engine import scan
 from quantumguard_discovery.evaluate import evaluate
 
-SAMPLE_NAMES = ["payments-gateway-java", "kyc-service-python"]
+SAMPLE_NAMES = ["payments-gateway-java", "kyc-service-python", "crypto-commons-java"]
 
 
 @pytest.mark.parametrize("name", SAMPLE_NAMES)
