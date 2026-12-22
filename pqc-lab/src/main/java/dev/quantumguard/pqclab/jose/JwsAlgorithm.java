@@ -12,9 +12,8 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /**
- * JWS algorithms in the lab. Classical names are from RFC 7518 / RFC 8037; ML-DSA names are from
- * draft-ietf-cose-dilithium (JOSE/COSE registration of FIPS 204), which is a draft. Interoperability with
- * other ML-DSA JOSE implementations depends on that draft, and the lab says so.
+ * JWS algorithms in the lab. Classical names are from RFC 7518 / RFC 8037; ML-DSA names are from RFC 9964
+ * (May 2026): pure ML-DSA with an empty context string, verified against the RFC's own test vectors.
  */
 public enum JwsAlgorithm {
     RS256("RS256", "RSA", false),
@@ -36,6 +35,9 @@ public enum JwsAlgorithm {
     }
 
     public String joseName() { return joseName; }
+
+    /** JCA key algorithm name, as used by KeyPairGenerator and KeyFactory. */
+    public String keyAlgorithm() { return keyAlgorithm; }
     public boolean postQuantum() { return postQuantum; }
 
     public static Optional<JwsAlgorithm> fromJose(String name) {
