@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: discovery
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv venv .venv -p 3.12 && uv pip install -p .venv -e '.[dev]'
+      - run: .venv/bin/pytest -q
+      - name: Ground-truth evaluation
+        run: |
+          for s in payments-gateway-java kyc-service-python; do
+            .venv/bin/qg eval ../samples/$s tests/ground_truth/$s.json > /dev/null
+          done
+      - name: CBOM for samples
+        run: |
+          for s in payments-gateway-java kyc-service-python; do
+            .venv/bin/qg scan ../samples/$s --format cbom -o ../cbom-$s.json
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sample-cboms
+          path: cbom-*.json
+
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install discovery engine (the API's integration tests run it for real)
+        run: cd discovery && uv venv .venv -p 3.12 && uv pip install -p .venv -e .
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Unit + integration tests (Testcontainers PostgreSQL)
+        run: cd api && ./gradlew --no-daemon test
+
+  image:
+    runs-on: ubuntu-latest
+    needs: [discovery, api]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t quantumguard-api:ci .
