@@ -77,3 +77,10 @@ def test_non_algorithms_are_not_classified(raw):
 def test_algorithms_found_unrecognised_in_the_corpus(raw, family, status):
     info = classify(raw)
     assert info is not None and info.family == family and info.status == status
+
+
+@pytest.mark.parametrize("raw,param", [("ML_DSA_65", "ML-DSA-65"), ("MLDSA65", "ML-DSA-65"), ("ML-DSA-44", "ML-DSA-44"),
+                                       ("ML_KEM_768", "ML-KEM-768"), ("SLH_DSA_SHA2_128s", "SLH-DSA-SHA2-128S")])
+def test_pqc_parameter_set_survives_every_spelling(raw, param):
+    info = classify(raw)
+    assert info.status == Q.PQC_STANDARD and info.parameter_set == param

@@ -126,7 +126,8 @@ _BASE: dict[str, tuple[str, Primitive, QuantumStatus]] = {
     "SPHINCSPLUS": ("SPHINCS+", P.SIGNATURE, QuantumStatus.PQC_PRESTANDARD),
 }
 
-_PQC_PARAM = re.compile(r"^(ML-KEM|ML-DSA|SLH-DSA)[-_]?(.*)$", re.I)
+# accepts ML-DSA-65, ML_DSA_65 (JDK NamedParameterSpec / enum style) and MLDSA65
+_PQC_PARAM = re.compile(r"^(ML[-_]?KEM|ML[-_]?DSA|SLH[-_]?DSA)[-_]?(.*)$", re.I)
 
 _CURVES = {
     "SECP256R1": "secp256r1", "P256": "secp256r1", "PRIME256V1": "secp256r1", "NISTP256": "secp256r1",
@@ -209,9 +210,9 @@ def classify(raw: str, primitive_hint: Primitive | None = None) -> AlgorithmInfo
 
     m = _PQC_PARAM.match(s)
     if m and m.group(2):
-        fam = m.group(1).upper()
+        fam = re.sub(r"^(ML|SLH)[-_]?", r"\1-", m.group(1).upper())
         return AlgorithmInfo(fam, P.KEM if fam == "ML-KEM" else P.SIGNATURE, QuantumStatus.PQC_STANDARD,
-                             raw=raw, parameter_set=f"{fam}-{m.group(2).upper()}")
+                             raw=raw, parameter_set=f"{fam}-{m.group(2).upper().replace('_', '-')}")
 
     if k in _BASE:
         fam, prim, status = _BASE[k]
