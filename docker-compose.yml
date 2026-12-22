@@ -1,0 +1,41 @@
+# Local demo stack. Secrets come from .env (copy .env.example); nothing secret is committed.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: quantumguard
+      POSTGRES_USER: quantumguard
+      POSTGRES_PASSWORD: ${QG_DB_PASSWORD:?set QG_DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quantumguard -d quantumguard"]
+      interval: 2s
+      retries: 30
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: json-logs
+      QG_DB_URL: jdbc:postgresql://postgres:5432/quantumguard
+      QG_DB_PASSWORD: ${QG_DB_PASSWORD}
+      QG_ALLOWED_ROOTS: /repos
+      QUANTUMGUARD_SECURITY_USERS_0_USERNAME: admin
+      QUANTUMGUARD_SECURITY_USERS_0_PASSWORD: ${QG_ADMIN_PASSWORD:?set QG_ADMIN_PASSWORD in .env}
+      QUANTUMGUARD_SECURITY_USERS_0_ROLES_0: ADMIN
+      QUANTUMGUARD_SECURITY_USERS_1_USERNAME: analyst
+      QUANTUMGUARD_SECURITY_USERS_1_PASSWORD: ${QG_ANALYST_PASSWORD:?set QG_ANALYST_PASSWORD in .env}
+      QUANTUMGUARD_SECURITY_USERS_1_ROLES_0: ANALYST
+      QUANTUMGUARD_SECURITY_USERS_2_USERNAME: ci
+      QUANTUMGUARD_SECURITY_USERS_2_PASSWORD: ${QG_CI_PASSWORD:?set QG_CI_PASSWORD in .env}
+      QUANTUMGUARD_SECURITY_USERS_2_ROLES_0: CI
+    volumes:
+      - ./samples:/repos/samples:ro   # repositories to scan, read-only
+    ports:
+      - "8090:8080"
+
+volumes:
+  pgdata:

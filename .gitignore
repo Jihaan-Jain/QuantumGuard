@@ -6,3 +6,6 @@ __pycache__/
 dist/
 build/
 cbom*.json
+.env
+api/build/
+api/.gradle/
