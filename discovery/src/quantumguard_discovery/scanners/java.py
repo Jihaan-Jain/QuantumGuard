@@ -123,11 +123,17 @@ class JavaScanner:
         # "Class.FIELD" -> small expression tuples. Trees are NOT kept between passes: memory stays bounded
         # by one file, not by repository size.
         self.repo_constants: dict[str, list[Expr]] = {}
+        # "Enum.field" -> one expression per enum constant, when a constructor assigns the field from a
+        # parameter. Enum constants are a closed set, so these are ALL the values the field can ever hold.
+        self.enum_fields: dict[str, list[tuple[str, Expr]]] = {}
 
     # ---------- pass 1 ----------
     def index(self, f: RepoFile, text: str) -> None:
         root = self._parser.parse(text.encode("utf-8")).root_node
         for n in _walk(root):
+            if n.type == "enum_declaration":
+                self._index_enum(n)
+                continue
             if n.type != "field_declaration":
                 continue
             mods = next((c for c in n.children if c.type == "modifiers"), None)
@@ -140,6 +146,62 @@ class JavaScanner:
                 if val is not None and cls:
                     key = f"{cls}.{_text(d.child_by_field_name('name'))}"
                     self.repo_constants.setdefault(key, []).append(_to_expr(val, cls))
+
+    def _index_enum(self, enum: Node) -> None:
+        name = _text(enum.child_by_field_name("name"))
+        body = enum.child_by_field_name("body")
+        if body is None:
+            return
+        constants = [c for c in body.named_children if c.type == "enum_constant"]
+        decls = next((c for c in body.named_children if c.type == "enum_body_declarations"), None)
+        if not constants or decls is None:
+            return
+        # field -> parameter index, per constructor arity (overloads are told apart by argument count)
+        by_arity: dict[int, dict[str, int]] = {}
+        for ctor in (c for c in decls.named_children if c.type == "constructor_declaration"):
+            params = [_text(p.child_by_field_name("name")) for p in
+                      (ctor.child_by_field_name("parameters") or enum).named_children if p.type == "formal_parameter"]
+            fields: dict[str, int] = {}
+            for a in (x for x in _walk(ctor) if x.type == "assignment_expression"):
+                left, right = a.child_by_field_name("left"), a.child_by_field_name("right")
+                if left is None or right is None or right.type != "identifier" or _text(right) not in params:
+                    continue
+                if left.type == "field_access" and _text(left.child_by_field_name("object")) == "this":
+                    target = _text(left.child_by_field_name("field"))
+                elif left.type == "identifier" and _text(left) not in params:
+                    target = _text(left)
+                else:
+                    continue
+                fields[target] = params.index(_text(right))
+            if len(params) in by_arity:          # two constructors with the same arity: ambiguous, skip both
+                by_arity[len(params)] = {}
+            else:
+                by_arity[len(params)] = fields
+        values: dict[str, list[tuple[str, Expr]]] = {}
+        for c in constants:
+            args_node = c.child_by_field_name("arguments")
+            args = args_node.named_children if args_node is not None else []
+            fields = by_arity.get(len(args))
+            if fields is None:
+                return                           # a constant we cannot map: the set would be incomplete
+            for field, i in fields.items():
+                values.setdefault(field, []).append((_text(c.child_by_field_name("name")), _to_expr(args[i], name)))
+        for field, exprs in values.items():
+            if len(exprs) == len(constants):
+                self.enum_fields[f"{name}.{field}"] = exprs
+
+    def enum_values(self, key: str, only: set[str] | None = None) -> list[Value]:
+        """Every value an enum field can hold (restricted to constants in `only`), or [] unless ALL are known."""
+        out: list[Value] = []
+        for const, e in self.enum_fields.get(key, []):
+            if only is not None and const not in only:
+                continue
+            v = self._eval(e, 1)
+            if v is None:
+                return []
+            if v not in out:
+                out.append(v)
+        return out
 
     def eval_constant(self, key: str, depth: int = 0) -> Value | None:
         """Value of a repo-wide constant if every definition agrees, else None."""
@@ -265,6 +327,62 @@ class _FileScan:
                 return f"{lv}{rv}", Resolution.CONSTANT
         return None, Resolution.UNRESOLVED
 
+    def enum_field_values(self, n: Node) -> tuple[list[Value], str | None]:
+        """Values of an enum field used inside its own enum, e.g. getInstance(keyAlgorithm)."""
+        if n.type == "identifier":
+            name = _text(n)
+        elif n.type == "field_access" and _text(n.child_by_field_name("object")) == "this":
+            name = _text(n.child_by_field_name("field"))
+        else:
+            return [], None
+        enum = None
+        scope = None
+        p = n.parent
+        while p is not None:
+            if scope is None and p.type in ("method_declaration", "constructor_declaration", "lambda_expression"):
+                scope = p
+            if p.type in ("class_declaration", "interface_declaration", "record_declaration"):
+                return [], None                   # nearest type is not the enum (e.g. a nested class)
+            if p.type == "enum_declaration":
+                enum = _text(p.child_by_field_name("name"))
+                break
+            p = p.parent
+        if enum is None:
+            return [], None
+        if n.type == "identifier" and scope is not None and self._shadowed(name, scope):
+            return [], None                       # a parameter or local with this name is not the field
+        key = f"{enum}.{name}"
+        return self.o.enum_values(key, self._switch_on_this_labels(n)), key
+
+    @staticmethod
+    def _switch_on_this_labels(n: Node) -> set[str] | None:
+        """Inside `switch (this) { case A, B -> ... }` only constants A and B reach n."""
+        p = n.parent
+        while p is not None and p.type not in ("method_declaration", "constructor_declaration", "class_body"):
+            if p.type in ("switch_rule", "switch_block_statement_group"):
+                sw = p.parent.parent if p.parent is not None else None
+                cond = sw.child_by_field_name("condition") if sw is not None else None
+                if cond is not None and _text(cond).strip("() ") == "this":
+                    labels: set[str] = set()
+                    for lab in (c for c in p.children if c.type == "switch_label"):
+                        if _text(lab).strip() == "default":
+                            return None           # default: any remaining constant, keep the full set
+                        labels |= {_text(i) for i in lab.named_children if i.type == "identifier"}
+                    return labels or None
+            p = p.parent
+        return None
+
+    @staticmethod
+    def _shadowed(name: str, scope: Node) -> bool:
+        for x in _walk(scope):
+            if x.type in ("formal_parameter", "variable_declarator", "catch_formal_parameter") \
+                    and _text(x.child_by_field_name("name")) == name:
+                return True
+            if x.type == "identifier" and x.parent is not None and x.parent.type == "lambda_expression" \
+                    and _text(x) == name:
+                return True
+        return False
+
     def _constant(self, key: str, depth: int) -> tuple[Value | None, Resolution]:
         v = self.o.eval_constant(key, depth)
         return (v, Resolution.CONSTANT) if v is not None else (None, Resolution.UNRESOLVED)
@@ -302,6 +420,11 @@ class _FileScan:
 
         if name == "getInstance" and obj_simple in JCA_ENGINES and arg_nodes:
             self._jca(n, obj_simple, arg_nodes)
+        elif name == "setNamedGroups" and arg_nodes:
+            self._named_groups(n, arg_nodes[0], "SSLParameters.setNamedGroups")
+        elif name == "setProperty" and obj_simple == "System" and len(arg_nodes) == 2 \
+                and self.resolve(arg_nodes[0])[0] == "jdk.tls.namedGroups":
+            self._named_groups(n, arg_nodes[1], "jdk.tls.namedGroups")
         elif obj_simple == "Algorithm" and _AUTH0.match(name):
             m = _AUTH0.match(name)
             raw = {"RSA": "RS", "ECDSA": "ES", "HMAC": "HS"}[m.group(1)] + m.group(2)
@@ -312,6 +435,13 @@ class _FileScan:
     def _jca(self, n: Node, engine: str, args: list[Node]) -> None:
         op, hint = JCA_ENGINES[engine]
         value, res = self.resolve(args[0])
+        if value is None:
+            values, key = self.enum_field_values(args[0])
+            if len(values) == 1:
+                value, res = values[0], Resolution.CONSTANT
+            elif values:
+                self._jca_alternatives(n, engine, values, key)
+                return
         f = self._new(n, f"java.jca.{engine}", UsageKind.ACTIVE_USAGE, api=f"{engine}.getInstance",
                       operation=op, resolution=res)
         if value is None or not isinstance(value, str):
@@ -328,6 +458,57 @@ class _FileScan:
         f.apply_algorithm(info)
         f.operation = op
         self._followups(n, engine, f)
+
+    def _named_groups(self, call: Node, arg: Node, api: str) -> None:
+        """TLS key-exchange groups: which ones a service offers decides its harvest-now-decrypt-later exposure."""
+        if arg.type == "array_creation_expression":
+            arg = next((c for c in arg.named_children if c.type == "array_initializer"), arg)
+        groups: list[str] = []
+        if arg.type == "array_initializer":
+            for el in arg.named_children:
+                v, _ = self.resolve(el)
+                if not isinstance(v, str):
+                    groups = []
+                    break
+                groups.append(v)
+        else:
+            v, _ = self.resolve(arg)
+            if isinstance(v, str):
+                groups = [g.strip() for g in v.split(",") if g.strip()]
+        if not groups:
+            f = self._new(call, "java.tls.named-groups", UsageKind.ACTIVE_USAGE, api=api,
+                          operation=Operation.TLS, resolution=Resolution.UNRESOLVED)
+            f.notes.append(f"TLS named groups are dynamic: {_text(arg)[:80]}")
+            return
+        pq = [g for g in groups if (i := classify(g)) and i.status == QuantumStatus.PQC_STANDARD]
+        for g in groups:
+            f = self._new(call, "java.tls.named-groups", UsageKind.ACTIVE_USAGE, api=api, raw_algorithm=g,
+                          operation=Operation.TLS, resolution=Resolution.LITERAL)
+            info = classify(g)
+            if info is None:
+                f.resolution = Resolution.UNRESOLVED
+                f.notes.append("TLS group not in catalog")
+                continue
+            f.apply_algorithm(info)
+            f.operation = Operation.TLS
+            if not pq and info.status == QuantumStatus.QUANTUM_VULNERABLE:
+                f.notes.append("no post-quantum group offered: every TLS session is harvest-now-decrypt-later exposed")
+
+    def _jca_alternatives(self, n: Node, engine: str, values: list[Value], key: str) -> None:
+        """One finding per possible value of an enum field: the call site really uses all of them."""
+        op, hint = JCA_ENGINES[engine]
+        for v in values:
+            f = self._new(n, f"java.jca.{engine}", UsageKind.ACTIVE_USAGE, api=f"{engine}.getInstance",
+                          operation=op, resolution=Resolution.CONSTANT, raw_algorithm=str(v))
+            f.notes.append(f"one of {len(values)} values of enum field {key}: {', '.join(map(str, values))}")
+            info = classify(str(v), hint) if isinstance(v, str) else None
+            if info is None:
+                f.resolution = Resolution.UNRESOLVED
+                f.notes.append("algorithm string not in catalog")
+                continue
+            f.apply_algorithm(info)
+            f.operation = Operation.MAC if engine == "KeyGenerator" and info.family == "HMAC" else op
+            # key-size follow-ups are not attributed: they usually sit in a switch on the enum constant
 
     def _followups(self, call: Node, engine: str, f: Finding) -> None:
         var = self._assigned_var(call)

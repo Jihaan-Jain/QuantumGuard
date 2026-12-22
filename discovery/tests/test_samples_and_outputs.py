@@ -72,3 +72,9 @@ def test_cli_writes_report_and_cbom_from_one_scan(tmp_path):
                  "--cbom-out", str(bom)]) == 0
     assert json.loads(rep.read_text())["findings"]
     assert json.loads(bom.read_text())["bomFormat"] == "CycloneDX"
+
+
+def test_jdk_named_groups_property_in_config(repo):
+    r = repo({"src/main/resources/application.properties": "jdk.tls.namedGroups=X25519MLKEM768,x25519\n"})
+    got = sorted((f.raw_algorithm, f.quantum_status.value) for f in r.findings if f.usage_kind.value == "CONFIGURATION")
+    assert got == [("X25519MLKEM768", "PQC_STANDARD"), ("x25519", "QUANTUM_VULNERABLE")]

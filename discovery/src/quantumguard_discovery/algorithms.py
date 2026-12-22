@@ -72,6 +72,7 @@ _BASE: dict[str, tuple[str, Primitive, QuantumStatus]] = {
     "ED448": ("Ed448", P.SIGNATURE, V),
     "XDH": ("XDH", P.KEY_AGREE, V),
     "X25519": ("X25519", P.KEY_AGREE, V),
+    "DHKEM": ("DHKEM", P.KEM, V),                 # RFC 9180 DH-based KEM (JDK "DHKEM"): classical, Shor-breakable
     "X448": ("X448", P.KEY_AGREE, V),
     # Hashes
     "MD2": ("MD2", P.HASH, W),
@@ -153,6 +154,12 @@ def normalize_curve(raw: str) -> str | None:
     return _CURVES.get(_key(raw))
 
 
+# TLS named groups (IANA): X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519Kyber768Draft00.
+# Matched on the canonical key (uppercase, separators removed).
+_TLS_HYBRID = re.compile(r"^(X25519|SECP256R1|SECP384R1)(MLKEM|KYBER)(768|1024)(?:DRAFT00)?$")
+_FFDHE = re.compile(r"^FFDHE(2048|3072|4096|6144|8192)$")
+
+
 def classify(raw: str, primitive_hint: Primitive | None = None) -> AlgorithmInfo | None:
     """Classify a raw algorithm string (JCA transformation, JWT alg, curve, hash name...).
 
@@ -207,6 +214,20 @@ def classify(raw: str, primitive_hint: Primitive | None = None) -> AlgorithmInfo
             curve = {"256": "secp256r1", "384": "secp384r1", "512": "secp521r1"}[bits]
             return AlgorithmInfo("ECDSA", P.SIGNATURE, V, raw=raw, hash=h, curve=curve, parameter_set=s.upper())
         return AlgorithmInfo("HMAC", P.MAC, R, raw=raw, hash=h, parameter_set=s.upper())
+
+    m = _TLS_HYBRID.match(k)
+    if m:
+        classical, kem, bits = m.groups()
+        if kem == "KYBER":
+            return AlgorithmInfo("Kyber", P.KEM, QuantumStatus.PQC_PRESTANDARD, raw=raw, parameter_set=s,
+                                 notes=("pre-standard hybrid TLS group (Kyber draft), replaced by ML-KEM groups",))
+        return AlgorithmInfo("ML-KEM", P.KEM, QuantumStatus.PQC_STANDARD, raw=raw, parameter_set=f"ML-KEM-{bits}",
+                             curve=classical.lower(),
+                             notes=(f"hybrid TLS key exchange {s}: {classical.lower()} + ML-KEM-{bits}, secure if either holds",))
+    m = _FFDHE.match(k)
+    if m:
+        return AlgorithmInfo("DH", P.KEY_AGREE, V, raw=raw, parameter_set=f"ffdhe{m.group(1)}",
+                             notes=("RFC 7919 finite-field DH group",))
 
     m = _PQC_PARAM.match(s)
     if m and m.group(2):

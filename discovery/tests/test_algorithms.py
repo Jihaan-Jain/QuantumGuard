@@ -84,3 +84,16 @@ def test_algorithms_found_unrecognised_in_the_corpus(raw, family, status):
 def test_pqc_parameter_set_survives_every_spelling(raw, param):
     info = classify(raw)
     assert info.status == Q.PQC_STANDARD and info.parameter_set == param
+
+
+@pytest.mark.parametrize("raw,family,status,param", [
+    ("X25519MLKEM768", "ML-KEM", "PQC_STANDARD", "ML-KEM-768"),
+    ("SecP256r1MLKEM768", "ML-KEM", "PQC_STANDARD", "ML-KEM-768"),
+    ("SecP384r1MLKEM1024", "ML-KEM", "PQC_STANDARD", "ML-KEM-1024"),
+    ("X25519Kyber768Draft00", "Kyber", "PQC_PRESTANDARD", "X25519Kyber768Draft00"),
+    ("ffdhe2048", "DH", "QUANTUM_VULNERABLE", "ffdhe2048"),
+    ("DHKEM", "DHKEM", "QUANTUM_VULNERABLE", None),
+])
+def test_tls_named_groups_and_kems(raw, family, status, param):
+    info = classify(raw)
+    assert (info.family, info.status.value, info.parameter_set) == (family, status, param)

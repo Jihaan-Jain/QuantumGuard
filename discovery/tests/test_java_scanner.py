@@ -133,3 +133,83 @@ def test_scanner_keeps_no_syntax_trees_between_passes(repo):
     s = JavaScanner()
     assert not any(isinstance(v, dict) and v and "Node" in type(next(iter(v.values()))).__name__
                    for v in vars(s).values())
+
+
+ENUM_SRC = """
+import java.security.*;
+enum Alg {
+    RSA_2048("RSA", 2048), P256("EC", 256), MLDSA("ML-DSA-65", 0);
+    private final String jca;
+    private final int bits;
+    Alg(String jca, int bits) { this.jca = jca; this.bits = bits; }
+    KeyPairGenerator gen() throws Exception { return KeyPairGenerator.getInstance(jca); }
+    Signature sig() throws Exception {
+        return switch (this) {
+            case RSA_2048 -> Signature.getInstance("SHA256withRSA");
+            case P256, MLDSA -> Signature.getInstance(jca);
+        };
+    }
+    KeyPairGenerator shadow(String jca) throws Exception { return KeyPairGenerator.getInstance(jca); }
+}
+"""
+
+
+def _alts(report, line):
+    return sorted(f.label for f in active(report) if f.line == line)
+
+
+def test_enum_field_resolves_to_every_constant_value(repo):
+    r = repo({"Alg.java": ENUM_SRC})
+    assert _alts(r, 8) == ["EC", "ML-DSA-65", "RSA"]
+    f = next(f for f in active(r) if f.line == 8)
+    assert f.resolution.value == "CONSTANT" and "one of 3 values of enum field Alg.jca" in f.notes[0]
+
+
+def test_switch_on_this_restricts_values_to_the_case_labels(repo):
+    assert _alts(repo({"Alg.java": ENUM_SRC}), 12) == ["EC", "ML-DSA-65"]
+
+
+def test_parameter_with_the_field_name_is_not_the_field(repo):
+    r = repo({"Alg.java": ENUM_SRC})
+    [f] = [f for f in active(r) if f.line == 15]
+    assert f.resolution.value == "UNRESOLVED"
+
+
+def test_enum_with_an_unknown_constant_argument_stays_unresolved(repo):
+    src = """enum E { A("RSA"), B(System.getenv("ALG"));
+        private final String a; E(String a) { this.a = a; }
+        Object k() throws Exception { return java.security.KeyPairGenerator.getInstance(a); } }"""
+    [f] = active(repo({"E.java": src}))
+    assert f.resolution.value == "UNRESOLVED"     # the set would be incomplete: never guess
+
+
+def test_nested_class_field_is_not_resolved_from_the_outer_enum(repo):
+    src = """enum E { A("RSA"); private final String a; E(String a) { this.a = a; }
+        static class Inner { String a; Object k() throws Exception {
+            return java.security.KeyPairGenerator.getInstance(a); } } }"""
+    [f] = active(repo({"E.java": src}))
+    assert f.resolution.value == "UNRESOLVED"
+
+
+def test_tls_named_groups_are_inventoried_per_group(repo):
+    src = """import javax.net.ssl.*;
+    class T { void a(SSLParameters p) { p.setNamedGroups(new String[] {"X25519MLKEM768", "x25519"}); }
+              void b(SSLParameters p) { p.setNamedGroups(new String[] {"x25519", "secp256r1"}); }
+              void c() { System.setProperty("jdk.tls.namedGroups", "SecP384r1MLKEM1024,secp384r1"); }
+              void d(SSLParameters p, String[] g) { p.setNamedGroups(g); } }"""
+    r = repo({"T.java": src})
+    by_line = {}
+    for f in active(r):
+        by_line.setdefault(f.line, []).append(f)
+    assert sorted((f.raw_algorithm, f.quantum_status.value) for f in by_line[2]) == [
+        ("X25519MLKEM768", "PQC_STANDARD"), ("x25519", "QUANTUM_VULNERABLE")]
+    assert not any("harvest-now" in n for f in by_line[2] for n in f.notes)      # a PQ group is offered
+    assert all(any("harvest-now" in n for n in f.notes) for f in by_line[3])     # classical only: flagged
+    assert sorted(f.parameter_set or f.raw_algorithm for f in by_line[4]) == ["ML-KEM-1024", "secp384r1"]
+    [dyn] = by_line[5]
+    assert dyn.resolution.value == "UNRESOLVED"
+
+
+def test_dhkem_is_quantum_vulnerable(repo):
+    [f] = active(repo({"K.java": 'class K { Object k() throws Exception { return javax.crypto.KEM.getInstance("DHKEM"); } }'}))
+    assert (f.quantum_status.value, str(f.primitive)) == ("QUANTUM_VULNERABLE", "kem")
