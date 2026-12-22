@@ -1,0 +1,24 @@
+[project]
+name = "quantumguard-agent"
+version = "0.1.0"
+description = "QuantumGuard engineering agent: investigates crypto findings, patches in isolated workspaces, tests in a sandbox, waits for approval"
+requires-python = ">=3.11"
+dependencies = ["quantumguard-discovery", "fastapi>=0.115", "uvicorn>=0.32", "pydantic>=2.9"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+qg-agent = "quantumguard_agent.cli:main"
+qg-agent-serve = "quantumguard_agent.cli:serve"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quantumguard_agent"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["sandbox: needs Docker and the qg-sandbox-* images"]

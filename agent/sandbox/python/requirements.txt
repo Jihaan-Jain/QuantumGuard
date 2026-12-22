@@ -1,0 +1,3 @@
+# The only packages the offline Python sandbox offers. cryptography 51.0.1 has ML-DSA and ML-KEM (verified).
+pytest==9.2.0
+cryptography==51.0.1
