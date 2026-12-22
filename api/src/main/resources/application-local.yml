@@ -1,0 +1,11 @@
+# Local development ONLY. Users/passwords here are deliberately obvious; never enable this profile elsewhere.
+quantumguard:
+  scan:
+    engine-command: ${QG_ENGINE_COMMAND:../discovery/.venv/bin/qg}
+    allowed-roots: ${QG_ALLOWED_ROOTS:../samples}
+  security:
+    users:
+      - { username: admin,   password: admin-local,   roles: [ADMIN] }
+      - { username: analyst, password: analyst-local, roles: [ANALYST] }
+      - { username: viewer,  password: viewer-local,  roles: [VIEWER] }
+      - { username: ci,      password: ci-local,      roles: [CI] }

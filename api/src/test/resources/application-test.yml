@@ -1,0 +1,9 @@
+quantumguard:
+  scan:
+    timeout: 60s
+  security:
+    users:
+      - { username: admin,   password: admin-pw,   roles: [ADMIN] }
+      - { username: analyst, password: analyst-pw, roles: [ANALYST] }
+      - { username: viewer,  password: viewer-pw,  roles: [VIEWER] }
+      - { username: ci,      password: ci-pw,      roles: [CI] }
