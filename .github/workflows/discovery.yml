@@ -1,0 +1,33 @@
+name: discovery
+
+on:
+  push:
+    paths: ["discovery/**", "samples/**", ".github/workflows/discovery.yml"]
+  pull_request:
+    paths: ["discovery/**", "samples/**", ".github/workflows/discovery.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: discovery
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv venv .venv -p 3.12 && uv pip install -p .venv -e '.[dev]'
+      - run: .venv/bin/pytest -q
+      - name: Ground-truth evaluation
+        run: |
+          for s in payments-gateway-java kyc-service-python; do
+            .venv/bin/qg eval ../samples/$s tests/ground_truth/$s.json > /dev/null
+          done
+      - name: CBOM for samples
+        run: |
+          for s in payments-gateway-java kyc-service-python; do
+            .venv/bin/qg scan ../samples/$s --format cbom -o ../cbom-$s.json
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sample-cboms
+          path: cbom-*.json

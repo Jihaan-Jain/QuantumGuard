@@ -1,0 +1,5 @@
+jwt:
+  algorithm: ES256
+storage:
+  cipher: AES
+  secret_token: RS256-not-an-algorithm-here

@@ -1,0 +1,5 @@
+cryptography==43.0.1
+pycryptodome==3.20.0
+PyJWT[crypto]==2.9.0
+requests==2.32.3
+paramiko==3.4.0  # SFTP to bureau (not wired up yet)

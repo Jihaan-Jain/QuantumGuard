@@ -1,0 +1,196 @@
+{
+ "repository": "payments-gateway-java",
+ "expected": [
+  {
+   "path": "pom.xml",
+   "contains": "<artifactId>bcprov-jdk18on</artifactId>",
+   "usage_kind": "DEPENDENCY_DECLARED",
+   "algorithm": null,
+   "library": "org.bouncycastle:bcprov-jdk18on"
+  },
+  {
+   "path": "pom.xml",
+   "contains": "<artifactId>jjwt-api</artifactId>",
+   "usage_kind": "DEPENDENCY_DECLARED",
+   "algorithm": null,
+   "library": "io.jsonwebtoken:jjwt-api"
+  },
+  {
+   "path": "pom.xml",
+   "contains": "<artifactId>nimbus-jose-jwt</artifactId>",
+   "usage_kind": "DEPENDENCY_DECLARED",
+   "algorithm": null,
+   "library": "com.nimbusds:nimbus-jose-jwt"
+  },
+  {
+   "path": "src/main/java/com/acme/payments/auth/TokenService.java",
+   "contains": "Jwts.SIG.RS256",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "RSA",
+   "operation": "JWT",
+   "parameter_set": "RS256"
+  },
+  {
+   "path": "src/main/java/com/acme/payments/crypto/CardDataEncryptor.java",
+   "contains": "Cipher.getInstance(CryptoConstants.RSA_TRANSFORMATION)",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "RSA",
+   "operation": "ENCRYPT",
+   "padding": "OAEP",
+   "resolution": "CONSTANT",
+   "quantum_status": "QUANTUM_VULNERABLE"
+  },
+  {
+   "path": "src/main/java/com/acme/payments/crypto/CardDataEncryptor.java",
+   "contains": "Cipher.getInstance(AES_MODE)",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "AES",
+   "operation": "ENCRYPT",
+   "mode": "GCM",
+   "resolution": "CONSTANT",
+   "quantum_status": "QUANTUM_RESISTANT"
+  },
+  {
+   "path": "src/main/java/com/acme/payments/crypto/CardDataEncryptor.java",
+   "contains": "KeyGenerator.getInstance(\"AES\")",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "AES",
+   "operation": "KEYGEN",
+   "key_size": 256
+  },
+  {
+   "path": "src/main/java/com/acme/payments/crypto/KeyManager.java",
+   "contains": "Partner banks still require RSA",
+   "usage_kind": "COMMENT",
+   "algorithm": "RSA"
+  },
+  {
+   "path": "src/main/java/com/acme/payments/crypto/KeyManager.java",
+   "contains": "KeyPairGenerator.getInstance(\"RSA\")",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "RSA",
+   "operation": "KEYGEN",
+   "key_size": 2048,
+   "context": "MAIN"
+  },
+  {
+   "path": "src/main/java/com/acme/payments/crypto/KeyManager.java",
+   "contains": "KeyPairGenerator.getInstance(\"EC\")",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "EC",
+   "operation": "KEYGEN",
+   "curve": "secp256r1"
+  },
+  {
+   "path": "src/main/java/com/acme/payments/crypto/LegacyChecksum.java",
+   "contains": "// MD5 is kept",
+   "usage_kind": "COMMENT",
+   "algorithm": "MD5"
+  },
+  {
+   "path": "src/main/java/com/acme/payments/crypto/LegacyChecksum.java",
+   "contains": "MessageDigest.getInstance(\"MD5\")",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "MD5",
+   "operation": "DIGEST",
+   "quantum_status": "CLASSICALLY_WEAK"
+  },
+  {
+   "path": "src/main/java/com/acme/payments/crypto/LegacyChecksum.java",
+   "contains": "MessageDigest.getInstance(algorithmName)",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": null,
+   "resolution": "UNRESOLVED"
+  },
+  {
+   "path": "src/main/java/com/acme/payments/crypto/PayloadSigner.java",
+   "contains": "Signature.getInstance(SIGNATURE_ALG)",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "RSA",
+   "operation": "SIGN",
+   "hash": "SHA-256",
+   "resolution": "CONSTANT"
+  },
+  {
+   "path": "src/main/java/com/acme/payments/crypto/PayloadSigner.java",
+   "contains": "Signature.getInstance(\"SHA256withECDSA\")",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "ECDSA",
+   "operation": "VERIFY",
+   "hash": "SHA-256"
+  },
+  {
+   "path": "src/main/java/com/acme/payments/net/PartnerTlsClient.java",
+   "contains": "SSLContext.getInstance(\"TLSv1.2\")",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "TLS",
+   "parameter_set": "TLSv1.2",
+   "quantum_status": "CONTEXT_DEPENDENT"
+  },
+  {
+   "path": "src/main/java/com/acme/payments/net/PartnerTlsClient.java",
+   "contains": "KeyAgreement.getInstance(\"ECDH\")",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "ECDH",
+   "operation": "KEY_AGREEMENT"
+  },
+  {
+   "path": "src/main/java/com/acme/payments/pqc/PqcPilot.java",
+   "contains": "KeyPairGenerator.getInstance(\"ML-DSA\")",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "ML-DSA",
+   "parameter_set": "ML-DSA-65",
+   "quantum_status": "PQC_STANDARD"
+  },
+  {
+   "path": "src/test/java/com/acme/payments/crypto/PayloadSignerTest.java",
+   "contains": "KeyPairGenerator.getInstance(\"RSA\")",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "RSA",
+   "key_size": 1024,
+   "context": "TEST"
+  },
+  {
+   "path": "src/main/resources/application.yml",
+   "contains": "enabled-protocols",
+   "usage_kind": "CONFIGURATION",
+   "algorithm": "TLS",
+   "raw_algorithm": "TLSv1.2"
+  },
+  {
+   "path": "src/main/resources/application.yml",
+   "contains": "enabled-protocols",
+   "usage_kind": "CONFIGURATION",
+   "algorithm": "TLS",
+   "raw_algorithm": "TLSv1.3"
+  },
+  {
+   "path": "src/main/resources/application.yml",
+   "contains": "ciphers:",
+   "usage_kind": "CONFIGURATION",
+   "algorithm": "ECDH",
+   "quantum_status": "QUANTUM_VULNERABLE"
+  },
+  {
+   "path": "src/main/resources/application.yml",
+   "contains": "algorithm: RS256",
+   "usage_kind": "CONFIGURATION",
+   "algorithm": "RSA"
+  },
+  {
+   "path": "src/main/resources/certs/dev-signing-key.pem",
+   "contains": "BEGIN PRIVATE KEY",
+   "usage_kind": "KEY_MATERIAL",
+   "algorithm": "EC",
+   "curve": "secp256r1"
+  },
+  {
+   "path": "src/main/resources/certs/partner-bank.crt",
+   "contains": "BEGIN CERTIFICATE",
+   "usage_kind": "CERTIFICATE",
+   "algorithm": "RSA",
+   "key_size": 2048,
+   "hash": "SHA-256"
+  }
+ ]
+}

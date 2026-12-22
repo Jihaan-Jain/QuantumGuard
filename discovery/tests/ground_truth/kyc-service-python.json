@@ -1,0 +1,190 @@
+{
+ "repository": "kyc-service-python",
+ "expected": [
+  {
+   "path": "requirements.txt",
+   "contains": "cryptography==",
+   "usage_kind": "DEPENDENCY_DECLARED",
+   "algorithm": null,
+   "library": "cryptography"
+  },
+  {
+   "path": "requirements.txt",
+   "contains": "pycryptodome==",
+   "usage_kind": "DEPENDENCY_DECLARED",
+   "algorithm": null,
+   "library": "pycryptodome"
+  },
+  {
+   "path": "requirements.txt",
+   "contains": "PyJWT",
+   "usage_kind": "DEPENDENCY_DECLARED",
+   "algorithm": null,
+   "library": "pyjwt"
+  },
+  {
+   "path": "requirements.txt",
+   "contains": "paramiko==",
+   "usage_kind": "DEPENDENCY_DECLARED",
+   "algorithm": null,
+   "library": "paramiko"
+  },
+  {
+   "path": "kyc/auth/tokens.py",
+   "contains": "algorithm=ALGORITHM",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "RSA",
+   "operation": "JWT",
+   "resolution": "CONSTANT",
+   "parameter_set": "RS256"
+  },
+  {
+   "path": "kyc/auth/tokens.py",
+   "contains": "jwt.decode(",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "RSA",
+   "raw_algorithm": "RS256"
+  },
+  {
+   "path": "kyc/auth/tokens.py",
+   "contains": "jwt.decode(",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "ECDSA",
+   "raw_algorithm": "ES256"
+  },
+  {
+   "path": "kyc/auth/tokens.py",
+   "contains": "jwt.encode(claims, secret)",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "HMAC",
+   "raw_algorithm": "HS256",
+   "quantum_status": "QUANTUM_RESISTANT"
+  },
+  {
+   "path": "kyc/crypto/keys.py",
+   "contains": "key_size=KEY_SIZE",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "RSA",
+   "operation": "KEYGEN",
+   "key_size": 3072
+  },
+  {
+   "path": "kyc/crypto/keys.py",
+   "contains": "ec.SECP384R1()",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "EC",
+   "operation": "KEYGEN",
+   "curve": "secp384r1"
+  },
+  {
+   "path": "kyc/crypto/keys.py",
+   "contains": "padding.PSS(",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "RSA",
+   "padding": "PSS",
+   "hash": "SHA-256"
+  },
+  {
+   "path": "kyc/crypto/keys.py",
+   "contains": "load_pem_public_key",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": null,
+   "operation": "KEY_IMPORT",
+   "resolution": "UNRESOLVED"
+  },
+  {
+   "path": "kyc/crypto/legacy.py",
+   "contains": "# SHA-1 retained",
+   "usage_kind": "COMMENT",
+   "algorithm": "SHA-1"
+  },
+  {
+   "path": "kyc/crypto/legacy.py",
+   "contains": "hashlib.sha1(",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "SHA-1",
+   "operation": "DIGEST",
+   "quantum_status": "CLASSICALLY_WEAK"
+  },
+  {
+   "path": "kyc/crypto/legacy.py",
+   "contains": "hashlib.sha256(data)",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "SHA-256",
+   "operation": "DIGEST"
+  },
+  {
+   "path": "kyc/crypto/legacy.py",
+   "contains": "hmac.new(",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "HMAC",
+   "hash": "SHA-256",
+   "operation": "MAC"
+  },
+  {
+   "path": "kyc/crypto/legacy.py",
+   "contains": "hashlib.new(name",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": null,
+   "resolution": "UNRESOLVED"
+  },
+  {
+   "path": "kyc/crypto/legacy.py",
+   "contains": "DES3.new(",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "3DES",
+   "mode": "ECB",
+   "quantum_status": "CLASSICALLY_WEAK"
+  },
+  {
+   "path": "kyc/crypto/legacy.py",
+   "contains": "AES.new(",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "AES",
+   "mode": "GCM"
+  },
+  {
+   "path": "kyc/crypto/legacy.py",
+   "contains": "BureauRSA.generate(2048)",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "RSA",
+   "key_size": 2048,
+   "operation": "KEYGEN"
+  },
+  {
+   "path": "kyc/net/client.py",
+   "contains": "create_default_context",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "TLS",
+   "quantum_status": "CONTEXT_DEPENDENT"
+  },
+  {
+   "path": "kyc/net/client.py",
+   "contains": "PROTOCOL_TLSv1_1",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "TLS",
+   "parameter_set": "TLSv1.1",
+   "quantum_status": "CLASSICALLY_WEAK"
+  },
+  {
+   "path": "kyc/settings.yaml",
+   "contains": "algorithm: ES256",
+   "usage_kind": "CONFIGURATION",
+   "algorithm": "ECDSA"
+  },
+  {
+   "path": "kyc/settings.yaml",
+   "contains": "cipher: AES",
+   "usage_kind": "CONFIGURATION",
+   "algorithm": "AES"
+  },
+  {
+   "path": "tests/test_keys.py",
+   "contains": "rsa.generate_private_key",
+   "usage_kind": "ACTIVE_USAGE",
+   "algorithm": "RSA",
+   "key_size": 1024,
+   "context": "TEST"
+  }
+ ]
+}

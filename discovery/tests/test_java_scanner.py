@@ -1,0 +1,116 @@
+from conftest import active
+
+
+def _one(report):
+    a = active(report)
+    assert len(a) == 1, [f.to_dict() for f in a]
+    return a[0]
+
+
+def test_literal_keygen_with_key_size(repo):
+    f = _one(repo({"src/K.java": """
+class K { void g() throws Exception {
+    java.security.KeyPairGenerator g = java.security.KeyPairGenerator.getInstance("RSA");
+    g.initialize(4096);
+}}"""}))
+    assert (f.algorithm, f.key_size, f.operation.value, f.resolution.value) == ("RSA", 4096, "KEYGEN", "LITERAL")
+    assert f.confidence == 1.0 and f.symbol == "K.g"
+
+
+def test_cross_file_constant_and_static_import(repo):
+    r = repo({
+        "src/a/Algs.java": 'package a; public final class Algs { public static final String SIG = "SHA384with" + "ECDSA"; }',
+        "src/b/S.java": """package b;
+import static a.Algs.SIG;
+class S { void s() throws Exception { java.security.Signature x = java.security.Signature.getInstance(SIG); } }""",
+    })
+    f = _one(r)
+    assert (f.algorithm, f.hash, f.resolution.value) == ("ECDSA", "SHA-384", "CONSTANT")
+
+
+def test_dynamic_algorithm_is_unresolved_not_guessed(repo):
+    f = _one(repo({"src/D.java": """
+class D { byte[] h(String alg, byte[] d) throws Exception {
+    return java.security.MessageDigest.getInstance(alg).digest(d); } }"""}))
+    assert f.algorithm is None
+    assert f.resolution.value == "UNRESOLVED" and f.needs_review and f.confidence == 0.0
+
+
+def test_conflicting_constant_values_are_not_resolved(repo):
+    f = _one(repo({"src/C.java": """
+class C {
+  void a() { String alg = "RSA"; }
+  void b() throws Exception { String alg = "EC"; java.security.KeyFactory.getInstance(alg); }
+}"""}))
+    assert f.resolution.value == "UNRESOLVED"
+
+
+def test_comments_and_strings_are_not_active_usage(repo):
+    r = repo({"src/N.java": """
+// TODO migrate RSA signatures
+class N {
+  /* ECDSA was considered */
+  void log() { System.out.println("RSA key rotated"); String s = "SHA256withRSA"; }
+}"""})
+    assert active(r) == []
+    comments = [f for f in r.findings if f.usage_kind.value == "COMMENT"]
+    assert sorted(f.algorithm for f in comments) == ["ECDSA", "RSA"]
+
+
+def test_cipher_and_signature_direction(repo):
+    r = repo({"src/X.java": """
+import javax.crypto.Cipher; import java.security.Signature;
+class X {
+  void d(java.security.Key k) throws Exception { Cipher c = Cipher.getInstance("RSA/ECB/PKCS1Padding"); c.init(Cipher.DECRYPT_MODE, k); }
+  void v(java.security.PublicKey k) throws Exception { Signature s = Signature.getInstance("SHA256withRSA"); s.initVerify(k); }
+}"""})
+    ops = {f.api: f.operation.value for f in active(r)}
+    assert ops == {"Cipher.getInstance": "DECRYPT", "Signature.getInstance": "VERIFY"}
+
+
+def test_field_engine_initialized_in_other_method(repo):
+    f = _one(repo({"src/F.java": """
+import java.security.KeyPairGenerator;
+class F {
+  private KeyPairGenerator kpg;
+  F() throws Exception { this.kpg = KeyPairGenerator.getInstance("RSA"); }
+  void setup() { kpg.initialize(3072); }
+}"""}))
+    assert f.key_size == 3072
+
+
+def test_jdk24_ml_kem_and_ml_dsa(repo):
+    r = repo({"src/P.java": """
+import java.security.*; import java.security.spec.NamedParameterSpec;
+class P { void p() throws Exception {
+  KeyPairGenerator a = KeyPairGenerator.getInstance("ML-KEM"); a.initialize(NamedParameterSpec.ML_KEM_768);
+  KeyPairGenerator b = KeyPairGenerator.getInstance("ML-DSA-87");
+}}"""})
+    labels = sorted(f.label for f in active(r))
+    assert labels == ["ML-DSA-87", "ML-KEM-768"]
+    assert all(f.quantum_status.value == "PQC_STANDARD" for f in active(r))
+
+
+def test_jwt_libraries(repo):
+    r = repo({"src/J.java": """
+import com.nimbusds.jose.*; import com.auth0.jwt.algorithms.Algorithm;
+class J { void j(Object pub, Object priv) {
+  JWSHeader h = new JWSHeader(JWSAlgorithm.ES256);
+  Algorithm a = Algorithm.RSA256(null, null);
+  JWEHeader e = new JWEHeader(JWEAlgorithm.RSA_OAEP_256, null);
+}}"""})
+    got = sorted((f.algorithm, f.raw_algorithm) for f in active(r))
+    assert got == [("ECDSA", "ES256"), ("RSA", "RS256"), ("RSA", "RSA_OAEP_256")]
+
+
+def test_test_code_is_labelled(repo):
+    r = repo({"src/test/java/KTest.java": 'class KTest { void t() throws Exception { java.security.KeyPairGenerator.getInstance("RSA"); } }'})
+    assert _one(r).context.value == "TEST"
+
+
+def test_parse_errors_do_not_stop_scan(repo):
+    r = repo({"src/Bad.java": 'class Bad { void x( { java.security.MessageDigest.getInstance("MD5"); }',
+              "src/Good.java": 'class Good { void x() throws Exception { java.security.MessageDigest.getInstance("SHA-1"); } }'})
+    algs = {f.algorithm for f in active(r)}
+    assert "SHA-1" in algs
+    assert r.errors == []
